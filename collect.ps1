@@ -250,6 +250,7 @@ foreach ($l in $script:lists.Values) {
 
 # One feed failing must not hold back the others. Fail only when nothing was updated.
 $saved = 0
-foreach ($feed in $config.feeds) { if (Update-Feed $feed $config.patterns) { $saved++ } }
+# "paused": true keeps a feed's rules in sources.json without collecting it.
+foreach ($feed in $config.feeds | Where-Object { -not $_.paused }) { if (Update-Feed $feed $config.patterns) { $saved++ } }
 [IO.File]::WriteAllText((Join-Path $OutDir 'lists.json'), ($script:lists | ConvertTo-Json -Depth 6), $utf8)
 if ($saved -eq 0) { exit 1 }
