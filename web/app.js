@@ -141,6 +141,28 @@ function showDay(now = new Date()) {
   $('day').hidden = !line;
 }
 
+// Today's date; a tap switches between the solar and the Korean lunar calendar.
+let lunar = false;
+function lunarDate(date) {
+  const format = new Intl.DateTimeFormat('en-u-ca-dangi', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric' });
+  if (format.resolvedOptions().calendar !== 'dangi') return ''; // this browser lacks the calendar
+  const part = (type) => format.formatToParts(date).find((p) => p.type === type).value;
+  const month = part('month'); // a leap month reads like "4bis"
+  return `음력 ${/bis/.test(month) ? '윤' : ''}${parseInt(month, 10)}월 ${part('day')}일`;
+}
+function showDate(now = new Date()) {
+  const solar = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', weekday: 'short' }).format(now);
+  const other = lunarDate(now);
+  $('date').disabled = !other;
+  $('date-text').textContent = lunar && other ? other : solar;
+  $('date-to').textContent = lunar ? '양력' : '음력';
+  $('date-to').hidden = !other;
+}
+$('date').addEventListener('click', () => {
+  lunar = !lunar;
+  showDate();
+});
+
 const hash = location.hash.slice(1);
 const loaded = {}; // last list per tab, so switching back is instant
 
@@ -294,9 +316,7 @@ function render(news) {
 async function load() {
   const feed = current;
   $('refresh').disabled = true;
-  $('date').textContent = new Intl.DateTimeFormat('ko-KR', {
-    timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', weekday: 'long',
-  }).format(new Date());
+  showDate();
   showDay();
   showFigures(feed === 'market');
   try {
