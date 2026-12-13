@@ -2,18 +2,32 @@ const $ = (id) => document.getElementById(id);
 const READ_KEY = 'read-articles';
 const STALE_HOURS = 3;
 
+const VIEWS = {
+  order: '많이 본 순',
+  scoring: '각 신문 순위의 1위는 10점, 10위는 1점이고, 여러 신문에 오른 같은 소식은 점수를 더합니다. 점수가 같으면 최신 기사가 먼저입니다. 신문사가 조회수 자체는 공개하지 않아 실제 조회수 합계와는 다를 수 있습니다.',
+};
+
 const FEEDS = {
   economy: {
+    ...VIEWS,
     file: 'data/news.json',
     about: '경제지가 공개하는 ‘경제 많이 본 뉴스’ 순위를 합칩니다.',
   },
   chips: {
+    ...VIEWS,
     file: 'data/chips.json',
     about: 'IT 전문지의 많이 본 순위와 경제지의 산업·증권 많이 본 순위에서, 제목에 반도체 관련 말이 있는 기사만 골라 합칩니다. 기사 옆 순위는 다른 분야 기사까지 포함한 그 신문의 순위입니다.',
   },
   pharma: {
+    ...VIEWS,
     file: 'data/pharma.json',
     about: '제약·바이오 전문지인 약업신문, 히트뉴스, 메디파나뉴스, 바이오스펙테이터가 공개하는 많이 본 순위를 합칩니다.',
+  },
+  graphic: {
+    file: 'data/graphic.json',
+    order: '최신순',
+    about: '연합뉴스, 뉴스1, 이투데이의 그래픽 뉴스 코너에서 정치·경제·사회·문화 소식을 모읍니다. 스포츠는 뺍니다.',
+    scoring: '세 곳 모두 그래픽 뉴스의 조회수 순위를 공개하지 않아, 많이 본 순서가 아닙니다. 여러 언론사가 함께 다룬 주제를 먼저 보여주고, 나머지는 최신순입니다.',
   },
 };
 const hash = location.hash.slice(1);
@@ -60,7 +74,7 @@ function makeItem(item, read) {
   meta.className = 'meta';
   item.places.forEach((p, i) => {
     if (i > 0) meta.append(', ');
-    const label = `${p.source} ${p.rank}위`;
+    const label = p.rank ? `${p.source} ${p.rank}위` : p.source;
     // The first paper is the one the title already links to.
     meta.append(i === 0 ? label : makeLink(p.url, label));
   });
@@ -78,11 +92,18 @@ function render(news) {
   const hours = (Date.now() - new Date(news.updated)) / 3600000;
   $('status').textContent = hours > STALE_HOURS
     ? `${formatTime(news.updated)}에 모은 순위입니다. 그 뒤로 새 순위를 받지 못했습니다.`
-    : `${formatTime(news.updated)} 기준`;
+    : `${formatTime(news.updated)} 기준 · ${FEEDS[current].order}`;
 
-  const names = (ok) => news.sources.filter((s) => s.ok === ok).map((s) => s.name).join(', ');
-  const failed = names(false);
-  $('sources').textContent = `이번 순위에 쓴 신문: ${names(true)}.` + (failed ? ` 가져오지 못한 신문: ${failed}.` : '');
+  // since: the paper could not be read this time, so its last list (at most a day old) is used.
+  const names = (list) => list.map((s) => s.name).join(', ');
+  const fresh = news.sources.filter((s) => s.ok);
+  const older = news.sources.filter((s) => !s.ok && s.since);
+  const missing = news.sources.filter((s) => !s.ok && !s.since);
+  const lines = [];
+  if (fresh.length) lines.push(`이번 순위에 쓴 신문: ${names(fresh)}.`);
+  if (older.length) lines.push(`이번에 받지 못해 앞서 받은 순위를 쓴 신문: ${older.map((s) => `${s.name}(${formatTime(s.since)})`).join(', ')}.`);
+  if (missing.length) lines.push(`가져오지 못한 신문: ${names(missing)}.`);
+  $('sources').textContent = lines.join(' ');
 }
 
 async function load() {
@@ -114,6 +135,7 @@ function showTab(feed) {
   $(`tab-${feed}`).scrollIntoView({ block: 'nearest', inline: 'nearest' });
   $('panel').setAttribute('aria-labelledby', `tab-${feed}`);
   $('about').textContent = FEEDS[feed].about;
+  $('scoring').textContent = FEEDS[feed].scoring;
   $('list').replaceChildren();
   $('period').textContent = '';
   $('sources').textContent = '';

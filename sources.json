@@ -60,6 +60,21 @@
       "start": "많이 본 기사</span>",
       "end": "</ol>",
       "item": "<a\\s+href=\"(?<url>[^\"]+)\"[^>]*>\\s*<span class=\"num\">[\\s\\S]*?<p class=\"article_tit\">(?<title>[\\s\\S]*?)</p>"
+    },
+    "yna-graphic": {
+      "start": "<body",
+      "end": "</body>",
+      "item": "<a\\s+href=\"(?<url>[^\"]*/view/GYH\\d+)[^\"]*\"\\s+class=\"tit-news\">\\s*<span class=\"title01\">(?<title>[\\s\\S]*?)</span>[\\s\\S]*?<span class=\"txt-time\">(?<date>[^<]+)</span>"
+    },
+    "news1-graphic": {
+      "start": "<body",
+      "end": "</body>",
+      "item": "<h2 class=\"title[^>]*>\\s*<a\\s+href=\"(?<url>/photos/\\d+)\"[^>]*>(?<title>[\\s\\S]*?)</a>"
+    },
+    "etoday-graphic": {
+      "start": "<body",
+      "end": "</body>",
+      "item": "<div class=\"cluster_text_headline21[^>]*>\\s*<a\\s+href=\"(?<url>[^\"]+)\"[^>]*>(?<title>[\\s\\S]*?)</a>[\\s\\S]*?<div class=\"cluster_text_press21\">(?<date>[^<]+)</div>"
     }
   },
   "feeds": [
@@ -102,6 +117,21 @@
         { "pattern": "hitnews", "name": "히트뉴스", "url": "https://www.hitnews.co.kr/" },
         { "pattern": "medipana", "name": "메디파나뉴스", "url": "https://www.medipana.com/" },
         { "pattern": "biospectator", "name": "바이오스펙테이터", "url": "https://www.biospectator.com/" }
+      ]
+    },
+    {
+      "file": "graphic.json",
+      "order": "latest",
+      "take": 18,
+      "min": 5,
+      "maxDays": 7,
+      "exclude": "월드컵|올림픽|아시안게임|프로야구|KBO|K리그|메이저리그|MLB|EPL|프로축구|대진|순위표|박스오피스",
+      "strip": "^\\[(오늘의 )?그래픽\\]\\s*|\\s*\\[(그래픽 스토리|데이터클립)\\]$",
+      "commonWords": "이재명|대통령|추이|현황|일정",
+      "lists": [
+        { "pattern": "yna-graphic", "name": "연합뉴스", "url": "https://www.yna.co.kr/graphic/index" },
+        { "pattern": "news1-graphic", "name": "뉴스1", "url": "https://www.news1.kr/photos/graphic" },
+        { "pattern": "etoday-graphic", "name": "이투데이", "url": "https://www.etoday.co.kr/news-factory/graphics" }
       ]
     }
   ]

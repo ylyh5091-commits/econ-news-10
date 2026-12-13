@@ -11,6 +11,7 @@ $inv = [Globalization.CultureInfo]::InvariantCulture
 $kst = [TimeSpan]::FromHours(9)
 $now = [DateTimeOffset]::UtcNow.ToOffset($kst)
 $count = 10
+$keepHours = 24
 
 # HttpClient, because Invoke-WebRequest in PowerShell 5.1 takes 3-15 seconds per page.
 Add-Type -AssemblyName System.Net.Http
@@ -36,7 +37,7 @@ function ConvertTo-Kst([string]$Text, [string]$Format) {
 # Publication time: from the list, else from the article URL (yyyyMMddHHmm...), else from the article page.
 # "date": "page" in sources.json skips the URL, for papers whose URL holds only the day.
 function Get-Published([string]$ListDate, [string]$Url, [bool]$FromPage) {
-    if ($ListDate) { return ConvertTo-Kst $ListDate.Trim() 'yyyy.MM.dd HH:mm' }
+    if ($ListDate) { return ConvertTo-Kst ($ListDate.Trim() -replace '-', '.') 'yyyy.MM.dd HH:mm' }
     if (-not $FromPage -and $Url -match '[/=](20\d{10})\d*$') { return ConvertTo-Kst $Matches[1] 'yyyyMMddHHmm' }
     $html = Get-Page $Url
     if ($html -match 'article:published_time"\s+content="([^"]+)"' -or $html -match '"datePublished"\s*:\s*"([^"]+)"') {
@@ -77,12 +78,43 @@ function Test-SameStory($A, $B) {
     @($A.keywords | Where-Object { $B.keywords.Contains($_) }).Count -ge 3
 }
 
+function New-Article($Feed, $List, [int]$Rank, [string]$Title, [string]$Url, [DateTimeOffset]$Published) {
+    # Words every article in a topic feed shares say nothing about two being the same story.
+    $words = if ($Feed.commonWords) { $Title -replace $Feed.commonWords, ' ' } else { $Title }
+    [pscustomobject]@{
+        paper = $List.pattern; source = $List.name; rank = $Rank; title = $Title; url = $Url
+        published = $Published; grams = (Get-Bigrams $Title); keywords = (Get-Keywords $words)
+    }
+}
+
+# lists.json holds the last list received from each paper. Some papers refuse GitHub's servers now
+# and then; their last list then stands in for up to $keepHours. Times are Unix seconds, because
+# ConvertFrom-Json turns date strings into different types in PowerShell 5.1 and 7.
+function Read-SavedLists {
+    $saved = @{}
+    $file = Join-Path $OutDir 'lists.json'
+    if (Test-Path $file) {
+        try {
+            $json = [IO.File]::ReadAllText($file, $utf8) | ConvertFrom-Json
+            foreach ($p in $json.PSObject.Properties) { $saved[$p.Name] = $p.Value }
+        }
+        catch { Write-Warning "lists.json is unreadable and will be rebuilt: $($_.Exception.Message)" }
+    }
+    $saved
+}
+
 function Update-Feed($Feed, $Patterns) {
     $articles = @()
     $status = @()
+    # "order": "latest" is for sections that publish no view ranking: every paper counts as one
+    # point, so stories several papers carry come first, then the newest.
+    $latest = $Feed.order -eq 'latest'
+    $take = if ($Feed.take) { $Feed.take } else { $count }
 
     foreach ($list in $Feed.lists) {
         $p = $Patterns.($list.pattern)
+        $key = "$($Feed.file) $($list.url)"
+        $fresh = @()
         try {
             $html = Get-Page $list.url
             $from = $html.IndexOf($p.start, [StringComparison]::Ordinal)
@@ -93,33 +125,51 @@ function Update-Feed($Feed, $Patterns) {
             if ($found.Count -eq 0) { throw 'no articles in ranking block' }
 
             $rank = 0
-            $used = 0
             foreach ($m in $found) {
                 $rank++
-                if ($rank -gt $count) { break }
+                if ($rank -gt $take) { break }
                 $title = ConvertTo-PlainText $m.Groups['title'].Value
                 if ($Feed.match -and $title -notmatch $Feed.match) { continue }
+                if ($Feed.exclude -and $title -match $Feed.exclude) { continue }
+                if ($Feed.strip) { $title = $title -replace $Feed.strip, '' }
                 $link = [Uri]::new([Uri]$list.url, [Net.WebUtility]::HtmlDecode($m.Groups['url'].Value))
                 $part = if ($p.keepQuery) { [UriPartial]::Query } else { [UriPartial]::Path }
                 $url = $link.GetLeftPart($part)
                 if ($url -notlike 'https://*') { continue }
-                try { $published = Get-Published $m.Groups['date'].Value $url ($p.date -eq 'page') }
-                catch { Write-Warning "$($list.url) #${rank}: $($_.Exception.Message)"; continue }
-                # Words every article in a topic feed shares say nothing about two being the same story.
-                $words = if ($Feed.commonWords) { $title -replace $Feed.commonWords, ' ' } else { $title }
-                $used++
-                $articles += [pscustomobject]@{
-                    paper = $list.pattern; source = $list.name; rank = $rank; title = $title; url = $url
-                    published = $published; grams = (Get-Bigrams $title); keywords = (Get-Keywords $words)
+                try {
+                    $published = if ($dates.ContainsKey($url)) { $dates[$url] } else { Get-Published $m.Groups['date'].Value $url ($p.date -eq 'page') }
                 }
+                catch { Write-Warning "$($list.url) #${rank}: $($_.Exception.Message)"; continue }
+                $fresh += New-Article $Feed $list $rank $title $url $published
+            }
+            $articles += $fresh
+            $script:lists[$key] = [pscustomobject]@{
+                fetched = $now.ToUnixTimeSeconds()
+                articles = @($fresh | ForEach-Object {
+                    [pscustomobject]@{ rank = $_.rank; title = $_.title; url = $_.url; published = $_.published.ToUnixTimeSeconds() }
+                })
             }
             $status += [pscustomobject]@{ name = $list.name; ok = $true }
-            Write-Host "$($Feed.file) $($list.url): $used of $([Math]::Min($found.Count, $count))"
+            Write-Host "$($Feed.file) $($list.url): $($fresh.Count) of $([Math]::Min($found.Count, $take))"
         }
         catch {
-            $status += [pscustomobject]@{ name = $list.name; ok = $false }
             Write-Warning "$($list.url): $($_.Exception.Message)"
+            $old = $script:lists[$key]
+            if ($old -and $old.fetched -ge $now.AddHours(-$keepHours).ToUnixTimeSeconds()) {
+                $fetched = [DateTimeOffset]::FromUnixTimeSeconds($old.fetched).ToOffset($kst).ToString('yyyy-MM-ddTHH:mm:sszzz', $inv)
+                foreach ($a in $old.articles) {
+                    $articles += New-Article $Feed $list $a.rank $a.title $a.url ([DateTimeOffset]::FromUnixTimeSeconds($a.published).ToOffset($kst))
+                }
+                $status += [pscustomobject]@{ name = $list.name; ok = $false; since = $fetched }
+                Write-Host "$($Feed.file) $($list.url): using the list of $fetched"
+            }
+            else { $status += [pscustomobject]@{ name = $list.name; ok = $false } }
         }
+    }
+
+    if (@($status | Where-Object { $_.ok }).Count -eq 0) {
+        Write-Warning "$($Feed.file): no paper answered; keeping the previous list."
+        return $false
     }
 
     # Today and yesterday only. Widen by a day at a time when there are too few.
@@ -134,20 +184,21 @@ function Update-Feed($Feed, $Patterns) {
             foreach ($g in $groups) {
                 if (Test-SameStory $g $a) { $hit = $g; break }
             }
-            $place = [pscustomobject]@{ source = $a.source; rank = $a.rank; url = $a.url }
+            $place = [pscustomobject]@{ source = $a.source; rank = $(if ($latest) { $null } else { $a.rank }); url = $a.url }
+            $points = if ($latest) { 1 } else { $count + 1 - $a.rank }
             if ($hit) {
                 # One paper counts once per story, at its best rank.
                 if ($hit.papers -notcontains $a.paper) {
                     $hit.papers += $a.paper
                     $hit.places += $place
-                    $hit.score += $count + 1 - $a.rank
+                    $hit.score += $points
                 }
             }
             else {
                 $groups += [pscustomobject]@{
                     title = $a.title; url = $a.url; published = $a.published
                     grams = $a.grams; keywords = $a.keywords
-                    score = $count + 1 - $a.rank; papers = @($a.paper); places = @($place)
+                    score = $points; papers = @($a.paper); places = @($place)
                 }
             }
         }
@@ -183,7 +234,15 @@ $config = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'sources.json'), $utf8
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 $OutDir = (Resolve-Path $OutDir).Path
 
-# One feed failing must not hold back the other. Fail only when nothing was updated.
+$script:lists = Read-SavedLists
+# Publication dates already known need no second visit to the article page.
+$dates = @{}
+foreach ($l in $script:lists.Values) {
+    foreach ($a in $l.articles) { $dates[$a.url] = [DateTimeOffset]::FromUnixTimeSeconds($a.published).ToOffset($kst) }
+}
+
+# One feed failing must not hold back the others. Fail only when nothing was updated.
 $saved = 0
 foreach ($feed in $config.feeds) { if (Update-Feed $feed $config.patterns) { $saved++ } }
+[IO.File]::WriteAllText((Join-Path $OutDir 'lists.json'), ($script:lists | ConvertTo-Json -Depth 6), $utf8)
 if ($saved -eq 0) { exit 1 }
