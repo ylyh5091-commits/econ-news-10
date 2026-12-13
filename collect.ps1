@@ -26,7 +26,7 @@ function Get-Page([string]$Url) {
 }
 
 function ConvertTo-PlainText([string]$Html) {
-    $t = $Html -replace '<strong class="side-badge[\s\S]*?</strong>', '' -replace '<[^>]+>', ''
+    $t = $Html -replace '<(strong|span) class="(side-badge|label_)[\s\S]*?</\1>', '' -replace '<[^>]+>', ''
     ([Net.WebUtility]::HtmlDecode($t) -replace '\u00B7{3}', [string][char]0x2026 -replace '\s+', ' ').Trim()
 }
 
@@ -40,7 +40,8 @@ function Get-Published([string]$ListDate, [string]$Url, [bool]$FromPage) {
     if ($ListDate) { return ConvertTo-Kst ($ListDate.Trim() -replace '-', '.') 'yyyy.MM.dd HH:mm' }
     if (-not $FromPage -and $Url -match '[/=](20\d{10})\d*$') { return ConvertTo-Kst $Matches[1] 'yyyyMMddHHmm' }
     $html = Get-Page $Url
-    if ($html -match 'article:published_time"\s+content="([^"]+)"' -or $html -match '"datePublished"\s*:\s*"([^"]+)"') {
+    # A time ending in Z is skipped: korea.kr writes Korean time that way and has it right in datePublished.
+    if ($html -match 'article:published_time"\s+content="([^"]+[^"Z])"' -or $html -match '"datePublished"\s*:\s*"([^"]+)"') {
         return [DateTimeOffset]::Parse($Matches[1], $inv, [Globalization.DateTimeStyles]::AssumeLocal).ToOffset($kst)
     }
     # "Entered 2026.12.09 16:17" in Korean, for papers without date metadata.
@@ -82,7 +83,7 @@ function New-Article($Feed, $List, [int]$Rank, [string]$Title, [string]$Url, [Da
     # Words every article in a topic feed shares say nothing about two being the same story.
     $words = if ($Feed.commonWords) { $Title -replace $Feed.commonWords, ' ' } else { $Title }
     [pscustomobject]@{
-        paper = $List.pattern; source = $List.name; rank = $Rank; title = $Title; url = $Url
+        paper = $(if ($List.paper) { $List.paper } else { $List.pattern }); unranked = ($List.order -eq 'latest'); source = $List.name; rank = $Rank; title = $Title; url = $Url
         published = $Published; grams = (Get-Bigrams $Title); keywords = (Get-Keywords $words)
     }
 }
@@ -111,7 +112,9 @@ function Update-Feed($Feed, $Patterns) {
     $latest = $Feed.order -eq 'latest'
     $take = if ($Feed.take) { $Feed.take } else { $count }
 
+    # "order": "latest" on one list makes it a filler: no points, so it only follows ranked stories.
     foreach ($list in $Feed.lists) {
+        $limit = if ($list.take) { $list.take } else { $take }
         $p = $Patterns.($list.pattern)
         $key = "$($Feed.file) $($list.url)"
         $fresh = @()
@@ -127,7 +130,7 @@ function Update-Feed($Feed, $Patterns) {
             $rank = 0
             foreach ($m in $found) {
                 $rank++
-                if ($rank -gt $take) { break }
+                if ($rank -gt $limit) { break }
                 $title = ConvertTo-PlainText $m.Groups['title'].Value
                 if ($Feed.match -and $title -notmatch $Feed.match) { continue }
                 if ($Feed.exclude -and $title -match $Feed.exclude) { continue }
@@ -150,7 +153,7 @@ function Update-Feed($Feed, $Patterns) {
                 })
             }
             $status += [pscustomobject]@{ name = $list.name; ok = $true }
-            Write-Host "$($Feed.file) $($list.url): $($fresh.Count) of $([Math]::Min($found.Count, $take))"
+            Write-Host "$($Feed.file) $($list.url): $($fresh.Count) of $([Math]::Min($found.Count, $limit))"
         }
         catch {
             Write-Warning "$($list.url): $($_.Exception.Message)"
@@ -181,13 +184,13 @@ function Update-Feed($Feed, $Patterns) {
 
         # Same story in several papers becomes one entry, with the points added up.
         $groups = @()
-        foreach ($a in ($recent | Sort-Object rank)) {
+        foreach ($a in ($recent | Sort-Object unranked, rank)) {
             $hit = $null
             foreach ($g in $groups) {
                 if (Test-SameStory $g $a) { $hit = $g; break }
             }
-            $place = [pscustomobject]@{ source = $a.source; rank = $(if ($latest) { $null } else { $a.rank }); url = $a.url }
-            $points = if ($latest) { 1 } else { $count + 1 - $a.rank }
+            $place = [pscustomobject]@{ source = $a.source; rank = $(if ($latest -or $a.unranked) { $null } else { $a.rank }); url = $a.url }
+            $points = if ($latest) { 1 } elseif ($a.unranked) { 0 } else { $count + 1 - $a.rank }
             $preferred = [bool]($Feed.prefer -and $a.title -match $Feed.prefer)
             if ($hit) {
                 if ($preferred) { $hit.preferred = $true }
@@ -206,7 +209,7 @@ function Update-Feed($Feed, $Patterns) {
                 }
             }
         }
-        if (@($groups | Where-Object { $_.preferred -or -not $Feed.prefer }).Count -ge $count) { break }
+        if (@($groups | Where-Object { $_.score -gt 0 -and ($_.preferred -or -not $Feed.prefer) }).Count -ge $count) { break }
     }
 
     if ($groups.Count -lt $Feed.min) {

@@ -91,15 +91,59 @@
       "item": "data-article-outdate=\"(?<date>[^\"]+)\">\\s*<a\\s+href=\"(?<url>[^\"]+)\"[^>]*>[\\s\\S]*?<h4[^>]*>(?<title>[\\s\\S]*?)</h4>",
       "keepQuery": true
     },
+    "chemlocus": {
+      "start": "<h3>많이 본 화학뉴스</h3>",
+      "end": "<div id=\"news02\">",
+      "item": "<a\\s+href=\"(?<url>/news/view/\\d+)\"[^>]*>\\s*<span[^>]*>\\d+</span>(?<title>[\\s\\S]*?)</a>"
+    },
+    "ndsoft-trend": {
+      "start": "<article class=\"box-skin user-pop-news\">",
+      "end": "</article>",
+      "item": "<a\\s+href=\"(?<url>[^\"]+)\"[^>]*>\\s*<em class=\"auto-num[^>]*>\\d+</em>\\s*<H2[^>]*>(?<title>[\\s\\S]*?)</H2>",
+      "keepQuery": true
+    },
+    "energy-news": {
+      "start": "인기기사</span>",
+      "end": "</section>",
+      "item": "<a\\s+href=\"(?<url>[^\"]+)\"[^>]*>\\s*<strong class=\"auto-num[^>]*>\\d+</strong>\\s*<H2[^>]*>(?<title>[\\s\\S]*?)</H2>",
+      "keepQuery": true
+    },
+    "ebn": {
+      "start": "많이 본 기사</strong>",
+      "end": "</article>",
+      "item": "<a\\s+href=\"(?<url>[^\"]+)\"[^>]*>\\s*<H2[^>]*>(?<title>[\\s\\S]*?)</H2>",
+      "keepQuery": true
+    },
+    "electimes": {
+      "start": "<strong>많이 본 뉴스</strong>",
+      "end": "</section>",
+      "item": "<a\\s+href=\"(?<url>[^\"]+)\"[^>]*>\\s*<em class=\"auto-num[^>]*>\\d+</em>\\s*<span[^>]*>(?<title>[\\s\\S]*?)</span>",
+      "keepQuery": true
+    },
+    "newsway-section": {
+      "start": "<body",
+      "end": "<ul id=\"section-popular\">",
+      "item": "<a\\s+href=\"(?<url>/news/view\\?ud=\\d+)\">\\s*<p class=\"headline\">\\s*<span>(?<title>[\\s\\S]*?)</span>",
+      "keepQuery": true
+    },
+    "newsis-graphic": {
+      "start": "<ul class=\"photoList\">",
+      "end": "</ul>",
+      "item": "<p class=\"txt\">\\s*<a\\s+href=\"(?<url>/photo/graview/\\?id=NISI\\d+_\\d+)[^\"]*\"[^>]*>(?<title>[\\s\\S]*?)</a>",
+      "keepQuery": true,
+      "date": "page"
+    },
+    "korea-card": {
+      "start": "<div class=\"photo_list card\">",
+      "end": "</ul>",
+      "item": "<a\\s+href=\"(?<url>/multi/visualNewsView\\.do\\?newsId=\\d+)\"[^>]*>[\\s\\S]*?<strong>(?<title>[\\s\\S]*?)</strong>",
+      "keepQuery": true,
+      "date": "page"
+    },
     "yna-graphic": {
       "start": "<body",
       "end": "</body>",
       "item": "<a\\s+href=\"(?<url>[^\"]*/view/GYH\\d+)[^\"]*\"\\s+class=\"tit-news\">\\s*<span class=\"title01\">(?<title>[\\s\\S]*?)</span>[\\s\\S]*?<span class=\"txt-time\">(?<date>[^<]+)</span>"
-    },
-    "news1-graphic": {
-      "start": "<body",
-      "end": "</body>",
-      "item": "<h2 class=\"title[^>]*>\\s*<a\\s+href=\"(?<url>/photos/\\d+)\"[^>]*>(?<title>[\\s\\S]*?)</a>"
     },
     "etoday-graphic": {
       "start": "<body",
@@ -171,6 +215,58 @@
       ]
     },
     {
+      "file": "chem.json",
+      "min": 5,
+      "maxDays": 14,
+      "match": "화학|석화|케미칼|케미컬|나프타|에틸렌|프로필렌|NCC|합성고무|합성수지|플라스틱|고분자|폴리머|PP,|PE,|EPS|PVC|ABS|가성소다|페놀|벤젠|아세톤|도료|페인트|점착|접착|촉매|양극재|음극재|분리막|전해질|불소|암모니아|정유사|정제마진|정유화학|SK이노(?! ?E&S)|에쓰오일|S-OIL|GS칼텍스|HD현대오일뱅크|LG화학|한화솔루션|금호석유|코오롱인더|효성(화학|첨단소재|티앤씨)|SKC|OCI|태광산업|애경케미칼|KCC|바스프|PPWR",
+      "exclude": "^국제유가|\\[인사\\]|\\[부고\\]",
+      "commonWords": "석유화학|화학|케미칼|정유",
+      "lists": [
+        { "pattern": "chemlocus", "name": "화학저널", "url": "https://www.chemlocus.co.kr/news/daily?main=1" },
+        { "pattern": "ndsoft-trend", "name": "이투뉴스", "url": "https://www.e2news.com/" },
+        { "pattern": "energy-news", "name": "에너지신문", "url": "https://www.energy-news.co.kr/" },
+        { "pattern": "ebn", "name": "EBN", "url": "https://www.ebn.co.kr/" },
+        { "pattern": "newsway", "name": "뉴스웨이", "url": "https://www.newsway.co.kr/" },
+        { "pattern": "sedaily", "name": "서울경제 산업", "url": "https://www.sedaily.com/business" },
+        { "pattern": "sedaily", "name": "서울경제 증권", "url": "https://www.sedaily.com/market" },
+        { "pattern": "mt", "name": "머니투데이 산업", "url": "https://www.mt.co.kr/industry" },
+        { "pattern": "hankyung", "name": "한국경제 산업", "url": "https://www.hankyung.com/industry" },
+        { "pattern": "newsway-section", "paper": "newsway", "order": "latest", "name": "뉴스웨이 에너지·화학", "url": "https://www.newsway.co.kr/industry/energy-chemical" }
+      ]
+    },
+    {
+      "file": "electronics.json",
+      "min": 5,
+      "maxDays": 7,
+      "match": "전기|전자|가전|스마트폰|갤럭시|아이폰|애플|디스플레이|OLED|TV|냉장고|세탁|건조기|에어컨|청소기|AI ?안경|스마트 ?안경|노트북|PC|웨어러블|배터리|[이2]차전지|ESS|전력|변압기|전선|케이블|가스터빈|LS일렉트릭|효성중공업|LG(이노텍|엔솔|에너지솔루션)|삼성SDI|SK온",
+      "exclude": "반도체|HBM|D램|낸드|메모리|파운드리|전자(담배|상거래|결제|투표)|전기(차 ?보조금|요금)|코스피|주가|매도|태양광|풍력|\\[인사\\]|\\[부고\\]",
+      "commonWords": "삼성전자|LG전자|갤럭시|스마트폰|배터리",
+      "lists": [
+        { "pattern": "etnews", "name": "전자신문 전자", "url": "https://www.etnews.com/news/section.html?id1=06" },
+        { "pattern": "zdnet", "name": "지디넷코리아 홈/모바일", "url": "https://zdnet.co.kr/news/?lstcode=0030&page=1" },
+        { "pattern": "electimes", "name": "전기신문", "url": "https://www.electimes.com/" },
+        { "pattern": "ebn", "name": "EBN", "url": "https://www.ebn.co.kr/" },
+        { "pattern": "newsway", "name": "뉴스웨이", "url": "https://www.newsway.co.kr/" },
+        { "pattern": "sedaily", "name": "서울경제 산업", "url": "https://www.sedaily.com/business" },
+        { "pattern": "mt", "name": "머니투데이 산업", "url": "https://www.mt.co.kr/industry" },
+        { "pattern": "hankyung", "name": "한국경제 산업", "url": "https://www.hankyung.com/industry" },
+        { "pattern": "ajunews", "name": "아주경제 경제", "url": "https://www.ajunews.com/realtimerank" }
+      ]
+    },
+    {
+      "file": "infographic.json",
+      "order": "latest",
+      "take": 20,
+      "min": 5,
+      "maxDays": 7,
+      "exclude": "월드컵|올림픽|아시안게임|프로야구|KBO|K리그|메이저리그|MLB|EPL|프로축구|고속도로 나들이|이벤트|합격자|공모전|모집|말모이|안내|합니다|시그니처",
+      "commonWords": "이재명|대통령|추이|현황|일정",
+      "lists": [
+        { "pattern": "newsis-graphic", "name": "뉴시스", "url": "https://www.newsis.com/photo/gralist/?cid=photo" },
+        { "pattern": "korea-card", "take": 10, "name": "정책브리핑", "url": "https://www.korea.kr/multi/visualNewsList.do" }
+      ]
+    },
+    {
       "file": "graphic.json",
       "order": "latest",
       "take": 18,
@@ -181,7 +277,6 @@
       "commonWords": "이재명|대통령|추이|현황|일정",
       "lists": [
         { "pattern": "yna-graphic", "name": "연합뉴스", "url": "https://www.yna.co.kr/graphic/index" },
-        { "pattern": "news1-graphic", "name": "뉴스1", "url": "https://www.news1.kr/photos/graphic" },
         { "pattern": "etoday-graphic", "name": "이투데이", "url": "https://www.etoday.co.kr/news-factory/graphics" }
       ]
     }

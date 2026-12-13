@@ -2,7 +2,7 @@
 // publish.yml replaces v=dev with the commit, so a new page never runs with old cached files.
 const VERSION = 'v=dev';
 const CACHE = `econ10-${VERSION}`;
-const FILES = ['./', `style.css?${VERSION}`, `app.js?${VERSION}`, 'manifest.webmanifest', 'icons/icon-192.png', 'data/news.json', 'data/chips.json', 'data/pharma.json', 'data/graphic.json', 'data/food.json'];
+const FILES = ['./', `style.css?${VERSION}`, `app.js?${VERSION}`, 'manifest.webmanifest', 'icons/icon-192.png', 'data/news.json', 'data/chips.json', 'data/pharma.json', 'data/graphic.json', 'data/food.json', 'data/chem.json', 'data/electronics.json', 'data/infographic.json'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

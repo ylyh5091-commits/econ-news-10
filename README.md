@@ -1,6 +1,6 @@
 # 오늘의 뉴스 10
 
-많이 본 경제, 반도체, 제약·바이오, F&B 뉴스를 10개씩 보여주는 웹앱입니다.
+많이 본 경제, 반도체, 제약·바이오, F&B, 화학, 전기전자 뉴스를 10개씩 보여주는 웹앱입니다.
 
 https://ylyh5091-commits.github.io/econ-news-10/
 
@@ -11,7 +11,7 @@ https://ylyh5091-commits.github.io/econ-news-10/
 ## 구성
 
 - `sources.json`: 순위를 가져오는 신문과 페이지에서 순위를 찾는 규칙, 반도체 기사를 고르는 낱말(`match`)
-- `collect.ps1`: 순위를 모아 `web/data/`에 `news.json`(경제), `chips.json`(반도체), `pharma.json`(제약·바이오), `graphic.json`(그래픽), `food.json`(F&B)을 만듭니다
+- `collect.ps1`: 순위를 모아 `web/data/`에 `news.json`(경제), `chips.json`(반도체), `pharma.json`(제약·바이오), `graphic.json`(그래픽), `food.json`(F&B), `chem.json`(화학), `electronics.json`(전기전자), `infographic.json`(인포그래픽)을 만듭니다
 - `web/`: 화면(홈 화면에 추가할 수 있는 웹앱)
 - `serve.ps1`: 이 PC 전용 미리보기 서버
 - `.github/workflows/publish.yml`: 30분마다 모아 GitHub Pages에 올립니다
@@ -26,6 +26,6 @@ https://ylyh5091-commits.github.io/econ-news-10/
 ## 알아둘 점
 
 - 신문사가 접속을 거부하거나 페이지 모양을 바꾸면 그 신문의 마지막 순위(`web/data/lists.json`)를 24시간까지 대신 쓰고, 그 뒤에는 그 신문만 빠집니다. 앱 아래 ‘순위는 이렇게 정합니다’에서 빠진 신문을 볼 수 있고, `sources.json`의 규칙을 고치면 됩니다.
-- 그래픽 탭은 평소에 숨겨져 있고, 앱 제목을 빠르게 다섯 번 누른 기기에서만 나옵니다. 눈에 띄지 않게 할 뿐 잠금은 아닙니다.
+- 그래픽과 인포그래픽 탭은 평소에 숨겨져 있고, 앱 제목을 빠르게 다섯 번 누른 기기에서만 나옵니다. 눈에 띄지 않게 할 뿐 잠금은 아닙니다.
 - 네이버, 네이트, 아시아경제는 robots.txt로 자동 수집을 막아 두어 쓰지 않습니다.
 - 기사 본문과 사진은 저장하거나 보여주지 않습니다. 광고나 유료화 등 영리 목적으로 출시하기 전에는 각 신문사의 이용 조건을 확인하고 제휴나 허락을 받아야 합니다.

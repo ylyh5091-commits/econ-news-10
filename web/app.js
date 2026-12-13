@@ -25,18 +25,35 @@ const FEEDS = {
     file: 'data/pharma.json',
     about: '제약·바이오 전문지인 약업신문, 히트뉴스, 메디파나뉴스, 바이오스펙테이터가 공개하는 많이 본 순위를 합칩니다.',
   },
-  graphic: {
-    private: true,
-    file: 'data/graphic.json',
-    order: '최신순',
-    about: '연합뉴스, 뉴스1, 이투데이의 그래픽 뉴스 코너에서 정치·경제·사회·문화 소식을 모읍니다. 스포츠는 뺍니다.',
-    scoring: '세 곳 모두 그래픽 뉴스의 조회수 순위를 공개하지 않아, 많이 본 순서가 아닙니다. 여러 언론사가 함께 다룬 주제를 먼저 보여주고, 나머지는 최신순입니다.',
-  },
   food: {
     ...VIEWS,
     file: 'data/food.json',
     order: '대형 회사 먼저',
     about: '식품 전문지와 경제지의 많이 본 순위에서 식품·음료·외식 기사를 골라 합칩니다. 오리온, CJ, 풀무원 같은 대형 회사 소식을 먼저 보여주고, 10개가 안 되면 다른 식품 소식으로 채웁니다.',
+  },
+  chem: {
+    ...VIEWS,
+    file: 'data/chem.json',
+    about: '화학저널의 ‘많이 본 화학뉴스’와 에너지·산업지의 많이 본 순위에서 화학 업계 기사를 골라 합칩니다. 매일 나오는 국제유가 시황은 뺍니다. 10개가 안 되면 뉴스웨이 에너지·화학 코너의 최신 기사로 채우며, 이 기사에는 순위가 붙지 않습니다.',
+  },
+  electronics: {
+    ...VIEWS,
+    file: 'data/electronics.json',
+    about: '전자신문 전자, 지디넷코리아 홈/모바일, 전기신문과 산업지의 많이 본 순위에서 가전·스마트폰·배터리·전력기기 기사를 골라 합칩니다. 반도체 기사는 반도체 탭에 있습니다.',
+  },
+  graphic: {
+    private: true,
+    file: 'data/graphic.json',
+    order: '최신순',
+    about: '연합뉴스와 이투데이의 그래픽 뉴스 코너에서 정치·경제·사회·문화 소식을 모읍니다. 스포츠는 뺍니다.',
+    scoring: '두 곳 모두 그래픽 뉴스의 조회수 순위를 공개하지 않아, 많이 본 순서가 아닙니다. 두 곳이 함께 다룬 주제를 먼저 보여주고, 나머지는 최신순입니다.',
+  },
+  infographic: {
+    private: true,
+    file: 'data/infographic.json',
+    order: '최신순',
+    about: '뉴시스의 그래픽 뉴스와 정부 정책브리핑의 카드뉴스를 모읍니다. 스포츠와 행사 홍보는 뺍니다.',
+    scoring: '조회수 순위가 공개되지 않아 많이 본 순서가 아닙니다. 두 곳이 함께 다룬 주제를 먼저 보여주고, 나머지는 최신순입니다.',
   },
 };
 const hash = location.hash.slice(1);
@@ -214,7 +231,7 @@ function showTab(feed) {
     tab.setAttribute('aria-selected', name === feed);
     tab.tabIndex = name === feed ? 0 : -1;
   }
-  $(`tab-${feed}`).scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  $(`tab-${feed}`).scrollIntoView({ block: 'nearest', inline: 'center' });
   $('panel').setAttribute('aria-labelledby', `tab-${feed}`);
   $('about').textContent = FEEDS[feed].about;
   $('scoring').textContent = FEEDS[feed].scoring;
