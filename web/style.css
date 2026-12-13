@@ -244,14 +244,45 @@ li:nth-child(-n+2) .rank { color: var(--accent); }
 #nut[aria-expanded="true"] .hollow { opacity: 0; }
 #nut .shade { transform-origin: 60px 91px; transition: transform 0.45s; }
 #nut[aria-expanded="true"] .shade { transform: scaleX(1.35); }
-#note-text { margin-top: 12px; color: var(--muted); font-size: 15px; animation: rise 0.35s ease-out; }
+#note-text { margin-top: 12px; color: var(--muted); font-size: 15px; }
 #note-text .words { margin: 10px 0; color: var(--accent); font-size: 22px; font-weight: 800; line-height: 1.45; letter-spacing: -0.03em; text-wrap: balance; }
 /* The same two letters, "profit", are marked in the line and in the maker's name. */
-#note-text mark { background: linear-gradient(transparent 64%, var(--bar) 64%); color: inherit; }
+#note-text mark { background: linear-gradient(var(--bar), var(--bar)) 0 90% / 100% 36% no-repeat; color: inherit; }
 #note-text .sign { display: flex; justify-content: center; align-items: center; gap: 10px; }
 .stamp { padding: 3px 9px; border-radius: 4px 4px 12px 4px; background: var(--card); color: #fff; font-weight: 700; letter-spacing: 0.06em; transform: rotate(-4deg); }
 .stamp b { color: #cdeea6; font-weight: 800; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
+/* Motion: the closed nut rocks now and then to invite a tap. Opening it cracks the shell,
+   the kernel hops, crumbs fly, and the note is written line by line and stamped. */
+#nut svg { transform-origin: 50% 92%; animation: rock 4.5s ease-in-out 1s infinite; }
+#nut:active svg { scale: 0.95; }
+#nut[aria-expanded="true"] svg { animation: crack 0.35s linear; }
+#nut[aria-expanded="true"] .shell { transition: transform 0.7s cubic-bezier(0.2, 1.9, 0.4, 1) 0.2s; }
+#nut[aria-expanded="true"] .kernel { animation: hop 0.95s 0.25s both; }
+.crumbs path { fill: #d9b988; opacity: 0; }
+.crumbs path:nth-child(even) { fill: #a3bd55; }
+#nut[aria-expanded="true"] .crumbs path { animation: fly 0.95s cubic-bezier(0.15, 0.7, 0.5, 1) 0.25s; }
+.crumbs path:nth-child(1) { --x: -52px; --y: -30px; }
+.crumbs path:nth-child(2) { --x: -34px; --y: -50px; }
+.crumbs path:nth-child(3) { --x: -14px; --y: -60px; }
+.crumbs path:nth-child(4) { --x: 12px; --y: -62px; }
+.crumbs path:nth-child(5) { --x: 33px; --y: -48px; }
+.crumbs path:nth-child(6) { --x: 54px; --y: -28px; }
+.crumbs path:nth-child(7) { --x: -60px; --y: -4px; }
+.crumbs path:nth-child(8) { --x: 60px; --y: -6px; }
+.words span { display: block; animation: rise 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) 0.9s both; }
+.words span:last-child { animation-delay: 1.35s; }
+#effort { animation: rise 0.5s ease-out 0.55s both; }
+#note-text mark { animation: draw 0.45s ease-out 1.9s backwards; }
+#note-text .sign { animation: rise 0.5s ease-out 2.1s both; }
+.stamp { animation: stamp 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) 2.55s both; }
+@keyframes rock { 0%, 76%, 100% { transform: none; } 80%, 92% { transform: rotate(-5deg); } 86% { transform: rotate(5deg); } 96% { transform: rotate(2deg); } }
+@keyframes crack { 20%, 60% { transform: translateX(-3px) rotate(-3deg); } 40%, 80% { transform: translateX(3px) rotate(3deg); } }
+@keyframes hop { 0% { transform: translateY(2px); } 35% { transform: translateY(-30px) rotate(9deg); } 62% { transform: translateY(2px) scale(1.06, 0.92); } 78% { transform: translateY(-7px) rotate(-3deg); } 100% { transform: translateY(2px); } }
+@keyframes fly { 0% { opacity: 1; transform: none; } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 22px)) rotate(260deg); } }
+@keyframes draw { from { background-size: 0 36%; } }
+@keyframes stamp { from { opacity: 0; transform: rotate(-16deg) scale(2.1); } }
 
 /* How the ranking works */
 details { border-top: 1px solid var(--line); padding-top: 8px; padding-bottom: 8px; color: var(--muted); font-size: 15px; }
