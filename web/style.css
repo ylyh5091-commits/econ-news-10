@@ -1,0 +1,91 @@
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --text: #16201b;
+  --muted: #5d6963;
+  --line: #e1e6e3;
+  --accent: #12684a;
+  --read: #78827d;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111513;
+    --text: #edf2ef;
+    --muted: #9eaaa4;
+    --line: #2a322e;
+    --accent: #6fcfa5;
+    --read: #87918c;
+  }
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+body {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: env(safe-area-inset-top) max(20px, env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 0 16px;
+  border-bottom: 2px solid var(--text);
+}
+h1 { font-size: 26px; line-height: 1.25; letter-spacing: -0.02em; }
+#date, #status, .meta, details, footer { color: var(--muted); font-size: 14px; }
+
+button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.5; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+#status { padding: 12px 0 4px; }
+
+ol { list-style: none; padding: 0; }
+li {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: 4px 10px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.rank {
+  color: var(--accent);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 26px;
+  font-variant-numeric: tabular-nums;
+}
+.title {
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 26px;
+  text-decoration: none;
+}
+.title:visited, .title.read { color: var(--read); }
+.title:hover { text-decoration: underline; }
+.meta { grid-column: 2; }
+.meta a { color: inherit; display: inline-block; padding: 4px 0; text-underline-offset: 3px; }
+
+details { padding: 20px 0; }
+summary { min-height: 44px; line-height: 44px; cursor: pointer; color: var(--text); }
+details p { margin-bottom: 10px; }

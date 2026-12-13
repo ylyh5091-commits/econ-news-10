@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>경제뉴스 10</title>
+<meta name="description" content="경제지 독자들이 많이 본 경제뉴스 10개">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111513" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="경제뉴스 10">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>경제뉴스 10</h1>
+    <p id="date"></p>
+  </div>
+  <button id="refresh" type="button">새로고침</button>
+</header>
+<main>
+  <p id="status" role="status">뉴스를 불러오는 중입니다.</p>
+  <ol id="list"></ol>
+  <details>
+    <summary>순위는 이렇게 정합니다</summary>
+    <p>경제지가 공개하는 ‘경제 많이 본 뉴스’ 순위를 합칩니다. 각 신문의 1위는 10점, 10위는 1점이고, 여러 신문에 오른 같은 소식은 점수를 더합니다. 점수가 같으면 최신 기사가 먼저입니다.</p>
+    <p>신문사가 조회수 자체는 공개하지 않아 실제 조회수 합계와는 다를 수 있습니다. 어제와 오늘 기사를 먼저 쓰고, 10개가 안 되면 하루씩 넓힙니다.</p>
+    <p id="sources"></p>
+  </details>
+</main>
+<footer>기사의 저작권은 각 언론사에 있으며, 제목을 누르면 언론사 원문으로 이동합니다.</footer>
+<script src="app.js"></script>
+</body>
+</html>

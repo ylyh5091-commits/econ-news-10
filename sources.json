@@ -1,0 +1,34 @@
+[
+  {
+    "id": "hankyung",
+    "name": "한국경제",
+    "url": "https://www.hankyung.com/economy",
+    "start": "aside-ranking",
+    "end": "</ol>",
+    "item": "<h2 class=\"news-tit\">\\s*<a\\s+href=\"(?<url>[^\"]+)\"[^>]*>(?<title>[\\s\\S]*?)</a>\\s*</h2>\\s*<p class=\"txt-date\">(?<date>[^<]+)</p>"
+  },
+  {
+    "id": "sedaily",
+    "name": "서울경제",
+    "url": "https://www.sedaily.com/economy",
+    "start": "경제 많이 본 뉴스</h2>",
+    "end": "</section>",
+    "item": "<span class=\"counter\">\\d+</span>[\\s\\S]*?<h2 class=\"headline\">\\s*<a\\s+href=\"(?<url>[^\"]+)\"[^>]*>(?<title>[\\s\\S]*?)</a>"
+  },
+  {
+    "id": "mt",
+    "name": "머니투데이",
+    "url": "https://www.mt.co.kr/economy",
+    "start": "most_view_list",
+    "end": "</ul>",
+    "item": "<h3[^>]*>\\s*<a\\s+href=\"(?<url>[^\"]+)\"[^>]*>(?<title>[\\s\\S]*?)</a>"
+  },
+  {
+    "id": "ajunews",
+    "name": "아주경제",
+    "url": "https://www.ajunews.com/realtimerank",
+    "start": "경제기사에서 조회수가 많은 순",
+    "end": "</ol>",
+    "item": "<a\\s+href=\"(?<url>[^\"]+)\"[^>]*>[\\s\\S]*?<span class=\"tit\">(?<title>[\\s\\S]*?)</span>"
+  }
+]
