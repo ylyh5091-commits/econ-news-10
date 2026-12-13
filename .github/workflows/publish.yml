@@ -34,6 +34,8 @@ jobs:
           done
       - shell: pwsh
         run: ./collect.ps1
+      - name: Stamp the version
+        run: sed -i "s/v=dev/v=${GITHUB_SHA::7}/g" web/index.html web/sw.js
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web
