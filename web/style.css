@@ -5,7 +5,7 @@
   --text: #2a1526;
   --muted: #5e4f5a;
   --line: #e8eadd;
-  --accent: #a11f68;
+  --accent: #a8446f;
   --read: #6f5f6b;
   --bar: #a9e26b;
   --band: #d8f5b4;
@@ -13,8 +13,8 @@
   --band-muted: #50384a;
   --band-read: #5c4455;
   --band-line: rgb(53 19 45 / 0.16);
-  --point: #a11f68;
-  --card: #a11f68;
+  --point: #a8446f;
+  --card: #b5557f;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -31,7 +31,7 @@
     --band-read: #cdb7c8;
     --band-line: rgb(255 255 255 / 0.16);
     --point: #c9f58f;
-    --card: #8a2a63;
+    --card: #7a4262;
   }
 }
 * { box-sizing: border-box; margin: 0; }
@@ -245,8 +245,8 @@ h1 { touch-action: manipulation; -webkit-user-select: none; user-select: none; f
 .share:hover { color: var(--text); }
 #lead .share { color: var(--band-muted); }
 
-#lead .story { grid-template-columns: 50px 1fr 44px; padding-top: 10px; }
-#lead .rank { grid-row: span 2; color: var(--point); font-size: 104px; line-height: 84px; margin-left: -6px; }
+#lead .story { padding-top: 10px; }
+#lead .rank { grid-row: span 2; color: var(--point); font-size: 30px; line-height: 32px; }
 #lead .title { color: var(--band-text); font-size: 24px; font-weight: 800; line-height: 33px; letter-spacing: -0.04em; }
 #lead .title:visited, #lead .title.read { color: var(--band-read); }
 #lead .meta { color: var(--band-muted); }
@@ -333,7 +333,7 @@ li:nth-child(-n+2) .rank { color: var(--accent); }
 .receipt dt { color: #5e4f5a; }
 .receipt dd { font-weight: 700; }
 .receipt .big { font-size: 18px; letter-spacing: -0.03em; }
-.receipt .big dt, .receipt .big dd { color: #a11f68; font-weight: 800; }
+.receipt .big dt, .receipt .big dd { color: #a8446f; font-weight: 800; }
 .receipt .total { margin-top: 8px; padding-top: 12px; border-top: 2px dashed #cbbfae; }
 /* Three picks, each dropping in a little bigger than the last */
 .receipt dl div { align-items: baseline; }
@@ -391,7 +391,7 @@ li:nth-child(-n+2) .rank { color: var(--accent); }
 .letter .gift { margin-bottom: 8px; color: var(--accent); font-size: 22px; font-weight: 800; line-height: 1.45; letter-spacing: -0.03em; }
 @media (prefers-color-scheme: dark) { .letter { --bar: #3f5f24; } }
 /* 'iyun' (profit) + 'hui' (first syllable of hope) spell the maker's name, as on the seal. */
-.letter .hui { --bar: #ffb3cf; }
+.letter .hui { --bar: #ffcfdf; }
 @media (prefers-color-scheme: dark) { .letter .hui { --bar: #8a2a63; } }
 #love { position: relative; min-height: 48px; margin-top: 14px; padding: 0 24px; border: 2px solid var(--accent); border-radius: 99px; color: var(--accent); font-size: 17px; font-weight: 800; touch-action: manipulation; }
 #love:active { transform: scale(0.95); }
@@ -461,9 +461,8 @@ footer a { color: inherit; text-underline-offset: 3px; }
 @media (min-width: 600px) {
   .tabs { gap: 28px; }
   .tabs button { font-size: 17px; }
-  #lead .story { grid-template-columns: 64px 1fr 44px; }
   #lead .title { font-size: 29px; line-height: 40px; }
-  #lead .rank { font-size: 124px; line-height: 100px; }
+  #lead .rank { font-size: 34px; line-height: 40px; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
