@@ -1,6 +1,6 @@
 // Network first, so news and app updates are always current; the cache is only for offline use.
-const CACHE = 'econ10-v2';
-const FILES = ['./', 'style.css', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'data/news.json', 'data/chips.json'];
+const CACHE = 'econ10-v4';
+const FILES = ['./', 'style.css', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'data/news.json', 'data/chips.json', 'data/pharma.json'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

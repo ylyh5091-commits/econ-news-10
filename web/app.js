@@ -11,8 +11,13 @@ const FEEDS = {
     file: 'data/chips.json',
     about: 'IT 전문지의 많이 본 순위와 경제지의 산업·증권 많이 본 순위에서, 제목에 반도체 관련 말이 있는 기사만 골라 합칩니다. 기사 옆 순위는 다른 분야 기사까지 포함한 그 신문의 순위입니다.',
   },
+  pharma: {
+    file: 'data/pharma.json',
+    about: '제약·바이오 전문지인 약업신문, 히트뉴스, 메디파나뉴스, 바이오스펙테이터가 공개하는 많이 본 순위를 합칩니다.',
+  },
 };
-let current = location.hash === '#chips' ? 'chips' : 'economy';
+const hash = location.hash.slice(1);
+let current = Object.hasOwn(FEEDS, hash) ? hash : 'economy';
 
 function loadRead() {
   try { return JSON.parse(localStorage.getItem(READ_KEY)) || []; } catch { return []; }
@@ -27,7 +32,7 @@ function markRead(url, link) {
 function formatTime(iso) {
   return new Intl.DateTimeFormat('ko-KR', {
     timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit',
-  }).format(new Date(iso));
+  }).format(new Date(iso)).replaceAll(' ', '\u00a0'); // keep the time on one line
 }
 
 function makeLink(url, text) {
@@ -106,6 +111,7 @@ function showTab(feed) {
     tab.setAttribute('aria-selected', name === feed);
     tab.tabIndex = name === feed ? 0 : -1;
   }
+  $(`tab-${feed}`).scrollIntoView({ block: 'nearest', inline: 'nearest' });
   $('panel').setAttribute('aria-labelledby', `tab-${feed}`);
   $('about').textContent = FEEDS[feed].about;
   $('list').replaceChildren();
@@ -124,7 +130,9 @@ for (const name of Object.keys(FEEDS)) {
 }
 document.querySelector('[role="tablist"]').addEventListener('keydown', (e) => {
   if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-  const other = $(current === 'economy' ? 'tab-chips' : 'tab-economy');
+  const names = Object.keys(FEEDS);
+  const step = e.key === 'ArrowRight' ? 1 : names.length - 1;
+  const other = $(`tab-${names[(names.indexOf(current) + step) % names.length]}`);
   other.click();
   other.focus();
 });

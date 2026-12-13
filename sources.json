@@ -37,6 +37,29 @@
       "end": "<!--// 인기뉴스 -->",
       "item": "<a\\s+href=\"(?<url>/view/\\?no=\\d+)\"[^>]*>\\s*<h3>(?<title>[\\s\\S]*?)</h3>",
       "keepQuery": true
+    },
+    "yakup": {
+      "start": "<!-- 우측 - 인기기사 -->",
+      "end": "</ul>",
+      "item": "<a\\s+href=\"(?<url>[^\"]*nid=\\d+)\"[^>]*>[\\s\\S]*?<td class=\"info_td\">\\s*<span>(?<title>[\\s\\S]*?)</span>",
+      "keepQuery": true
+    },
+    "hitnews": {
+      "start": "많이 본 뉴스</a>",
+      "end": "</section>",
+      "item": "<a\\s+href=\"(?<url>[^\"]+)\"[^>]*>\\s*<em class=\"number[^>]*>\\d+</em>\\s*<span[^>]*>(?<title>[\\s\\S]*?)</span>",
+      "keepQuery": true
+    },
+    "medipana": {
+      "start": "많이 본 뉴스</strong>",
+      "end": "</section>",
+      "item": "<div class=\"auto-number\">\\d+</div>\\s*<a\\s+href=\"(?<url>[^\"]+)\"[^>]*>(?<title>[\\s\\S]*?)</a>",
+      "keepQuery": true
+    },
+    "biospectator": {
+      "start": "많이 본 기사</span>",
+      "end": "</ol>",
+      "item": "<a\\s+href=\"(?<url>[^\"]+)\"[^>]*>\\s*<span class=\"num\">[\\s\\S]*?<p class=\"article_tit\">(?<title>[\\s\\S]*?)</p>"
     }
   },
   "feeds": [
@@ -67,6 +90,18 @@
         { "pattern": "mt", "name": "머니투데이 증권", "url": "https://www.mt.co.kr/stock/marketnews" },
         { "pattern": "hankyung", "name": "한국경제 산업", "url": "https://www.hankyung.com/industry" },
         { "pattern": "ajunews", "name": "아주경제 경제", "url": "https://www.ajunews.com/realtimerank" }
+      ]
+    },
+    {
+      "file": "pharma.json",
+      "min": 5,
+      "maxDays": 7,
+      "commonWords": "제약|바이오|임상|치료제|신약|식약처",
+      "lists": [
+        { "pattern": "yakup", "name": "약업신문", "url": "https://www.yakup.com/" },
+        { "pattern": "hitnews", "name": "히트뉴스", "url": "https://www.hitnews.co.kr/" },
+        { "pattern": "medipana", "name": "메디파나뉴스", "url": "https://www.medipana.com/" },
+        { "pattern": "biospectator", "name": "바이오스펙테이터", "url": "https://www.biospectator.com/" }
       ]
     }
   ]

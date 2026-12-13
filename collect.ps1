@@ -42,6 +42,10 @@ function Get-Published([string]$ListDate, [string]$Url, [bool]$FromPage) {
     if ($html -match 'article:published_time"\s+content="([^"]+)"' -or $html -match '"datePublished"\s*:\s*"([^"]+)"') {
         return [DateTimeOffset]::Parse($Matches[1], $inv, [Globalization.DateTimeStyles]::AssumeLocal).ToOffset($kst)
     }
+    # "Entered 2026.12.09 16:17" in Korean, for papers without date metadata.
+    if ($html -match '\uC785\uB825\s*:?\s*(20\d\d)[.-](\d\d)[.-](\d\d)\s+(\d\d:\d\d)') {
+        return ConvertTo-Kst "$($Matches[1])-$($Matches[2])-$($Matches[3]) $($Matches[4])" 'yyyy-MM-dd HH:mm'
+    }
     throw "no publication date: $Url"
 }
 

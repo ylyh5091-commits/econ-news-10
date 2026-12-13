@@ -4,9 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>경제뉴스 10</title>
-<meta name="description" content="많이 본 경제뉴스와 반도체 뉴스 10개씩">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111513" media="(prefers-color-scheme: dark)">
+<meta name="description" content="많이 본 경제, 반도체, 제약·바이오 뉴스 10개씩">
+<meta name="theme-color" content="#12372a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -15,18 +14,19 @@
 </head>
 <body>
 <header>
-  <h1 class="sr-only">많이 본 뉴스</h1>
+  <div class="masthead">
+    <h1>많이 본 뉴스</h1>
+    <p id="date"></p>
+  </div>
   <div class="tabs" role="tablist" aria-label="뉴스 분야">
     <button type="button" role="tab" id="tab-economy" aria-controls="panel" aria-selected="true">경제뉴스 10</button>
     <button type="button" role="tab" id="tab-chips" aria-controls="panel" aria-selected="false" tabindex="-1">반도체 10</button>
+    <button type="button" role="tab" id="tab-pharma" aria-controls="panel" aria-selected="false" tabindex="-1">제약·바이오 10</button>
   </div>
 </header>
 <main id="panel" role="tabpanel" aria-labelledby="tab-economy">
   <div class="bar">
-    <div>
-      <p id="date"></p>
-      <p id="status" role="status">뉴스를 불러오는 중입니다.</p>
-    </div>
+    <p id="status" role="status">뉴스를 불러오는 중입니다.</p>
     <button id="refresh" type="button">새로고침</button>
   </div>
   <ol id="list"></ol>
