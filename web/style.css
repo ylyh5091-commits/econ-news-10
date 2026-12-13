@@ -390,6 +390,9 @@ li:nth-child(-n+2) .rank { color: var(--accent); }
 .letter p { color: var(--text); font-size: 17px; font-weight: 600; line-height: 1.65; letter-spacing: -0.02em; text-wrap: balance; }
 .letter .gift { margin-bottom: 8px; color: var(--accent); font-size: 22px; font-weight: 800; line-height: 1.45; letter-spacing: -0.03em; }
 @media (prefers-color-scheme: dark) { .letter { --bar: #3f5f24; } }
+/* 'iyun' (profit) + 'hui' (first syllable of hope) spell the maker's name, as on the seal. */
+.letter .hui { --bar: #ffb3cf; }
+@media (prefers-color-scheme: dark) { .letter .hui { --bar: #8a2a63; } }
 #love { position: relative; min-height: 48px; margin-top: 14px; padding: 0 24px; border: 2px solid var(--accent); border-radius: 99px; color: var(--accent); font-size: 17px; font-weight: 800; touch-action: manipulation; }
 #love:active { transform: scale(0.95); }
 #love i { position: absolute; left: calc(50% - 11px); top: 8px; font-size: 22px; font-style: normal; line-height: 1; pointer-events: none; opacity: 0; animation: burst 1.3s ease-out; }
