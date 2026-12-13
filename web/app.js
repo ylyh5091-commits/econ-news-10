@@ -1,5 +1,6 @@
 const $ = (id) => document.getElementById(id);
 const READ_KEY = 'read-articles';
+const SEEN_KEY = 'seen-articles';
 const STALE_HOURS = 3;
 const PRIVATE_KEY = 'show-private-tabs';
 
@@ -58,6 +59,42 @@ function markRead(url, link) {
   try { localStorage.setItem(READ_KEY, JSON.stringify(urls)); } catch { /* private mode */ }
 }
 
+// Articles that were not in the list this device saw last time. The marks stay until a newer
+// list arrives, so refreshing does not wipe them. Nothing is marked on the first visit.
+function findNew(feed, news) {
+  let all = {};
+  try { all = JSON.parse(localStorage.getItem(SEEN_KEY)) || {}; } catch { /* private mode */ }
+  const last = all[feed];
+  if (last && news.updated <= last.updated) return last.fresh;
+  const urls = (item) => item.places.map((p) => p.url);
+  const fresh = last ? news.items.filter((item) => !urls(item).some((u) => last.urls.includes(u))).map((item) => item.url) : [];
+  const known = [...new Set([...news.items.flatMap(urls), ...(last ? last.urls : [])])].slice(0, 150);
+  all[feed] = { updated: news.updated, urls: known, fresh };
+  try { localStorage.setItem(SEEN_KEY, JSON.stringify(all)); } catch { /* private mode */ }
+  return fresh;
+}
+
+let toastTimer;
+function toast(text) {
+  $('toast').textContent = text;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $('toast').textContent = ''; }, 2500);
+}
+
+// The phone's share sheet; on browsers without one, copy the link.
+async function share(title, url) {
+  try {
+    if (navigator.share) {
+      await navigator.share({ title, url });
+    } else {
+      await navigator.clipboard.writeText(`${title}\n${url}`);
+      toast('링크를 복사했습니다.');
+    }
+  } catch (err) {
+    if (err.name !== 'AbortError') toast('공유하지 못했습니다. 기사를 열어 주소를 복사해 주세요.');
+  }
+}
+
 function formatTime(iso) {
   return new Intl.DateTimeFormat('ko-KR', {
     timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit',
@@ -83,7 +120,7 @@ function makeLink(url, text) {
   return a;
 }
 
-function makeItem(item, read, tag) {
+function makeItem(item, read, newUrls, tag) {
   const el = document.createElement(tag);
   el.className = 'story';
   el.style.setProperty('--share', `${(11 - item.rank) * 10}%`); // bar length in style.css
@@ -99,6 +136,12 @@ function makeItem(item, read, tag) {
 
   const meta = document.createElement('p');
   meta.className = 'meta';
+  if (newUrls.includes(item.url)) {
+    const badge = document.createElement('span');
+    badge.className = 'new';
+    badge.textContent = 'NEW';
+    meta.append(badge, ' ');
+  }
   item.places.forEach((p, i) => {
     if (i > 0) meta.append(', ');
     const label = p.rank ? `${p.source} ${p.rank}위` : p.source;
@@ -107,16 +150,24 @@ function makeItem(item, read, tag) {
   });
   meta.append(` · ${formatPublished(item.published)}`);
 
-  el.append(rank, title, meta);
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'share';
+  button.setAttribute('aria-label', `공유: ${item.title}`);
+  button.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 7.5 12 3.5l4 4M6 11.5H5V20h14v-8.5h-1"/></svg>';
+  button.addEventListener('click', () => share(item.title, item.url));
+
+  el.append(rank, title, meta, button);
   return el;
 }
 
 function render(news) {
   $('period').textContent = news.days === 1 ? '어제와 오늘 나온 기사입니다.' : `최근 ${news.days}일 사이에 나온 기사입니다. 새 기사가 10개보다 적으면 기간을 하루씩 넓힙니다.`;
   const read = loadRead();
+  const newUrls = findNew(current, news);
   const [first, ...rest] = news.items;
-  $('lead').replaceChildren(makeItem(first, read, 'article'));
-  $('list').replaceChildren(...rest.map((item) => makeItem(item, read, 'li')));
+  $('lead').replaceChildren(makeItem(first, read, newUrls, 'article'));
+  $('list').replaceChildren(...rest.map((item) => makeItem(item, read, newUrls, 'li')));
 
   const hours = (Date.now() - new Date(news.updated)) / 3600000;
   $('status').textContent = hours > STALE_HOURS
@@ -205,6 +256,7 @@ document.querySelector('[role="tablist"]').addEventListener('keydown', (e) => {
   other.focus();
 });
 $('refresh').addEventListener('click', load);
+$('share-app').addEventListener('click', () => share('오늘의 뉴스 10', location.origin + location.pathname));
 
 // An installed app stays open in the background; refresh when the user comes back to it.
 let hiddenAt = 0;

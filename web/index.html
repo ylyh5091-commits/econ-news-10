@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>경제뉴스 10</title>
+<title>오늘의 뉴스 10</title>
 <meta name="description" content="많이 본 경제, 반도체, 제약·바이오, F&amp;B 뉴스 10개씩">
 <meta name="theme-color" content="#d5ecba" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#3a1a33" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<meta name="apple-mobile-web-app-title" content="경제뉴스 10">
+<meta name="apple-mobile-web-app-title" content="오늘의 뉴스 10">
 <link rel="stylesheet" href="style.css?v=dev">
 </head>
 <body>
@@ -42,12 +42,15 @@
     <summary>순위는 이렇게 정합니다</summary>
     <p id="about"></p>
     <p id="scoring"></p>
-    <p>기사 위 막대는 순위를 나타내며, 조회수가 아닙니다.</p>
+    <p>기사 위 막대는 순위를 나타내며, 조회수가 아닙니다. NEW는 지난번에 본 순위에 없던 기사입니다.</p>
     <p id="period"></p>
     <p id="sources"></p>
   </details>
 </main>
-<footer>기사의 저작권은 각 언론사에 있으며, 제목을 누르면 언론사 원문으로 이동합니다.</footer>
+<footer>기사의 저작권은 각 언론사에 있으며, 제목을 누르면 언론사 원문으로 이동합니다.
+  <button type="button" id="share-app">이 앱 공유하기</button>
+</footer>
+<p id="toast" role="status"></p>
 <script src="app.js?v=dev"></script>
 </body>
 </html>
