@@ -232,15 +232,25 @@ li:nth-child(-n+2) .rank { color: var(--accent); }
 /* The pistachio after the last story */
 #thanks { padding: 22px 20px 34px; text-align: center; }
 #nut { padding: 8px 12px; border-radius: 12px; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; touch-action: manipulation; }
+#nut span { display: block; text-wrap: balance; }
 #nut svg { display: block; margin: 0 auto 8px; overflow: visible; }
-#nut .shell, #nut .kernel { transform-origin: 60px 88px; transition: transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
+#nut .shell, #nut .kernel { transform-origin: 60px 90px; transition: transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
 #nut:hover .left { transform: rotate(-4deg); }
 #nut:hover .right { transform: rotate(4deg); }
 #nut[aria-expanded="true"] .left { transform: rotate(-34deg); }
 #nut[aria-expanded="true"] .right { transform: rotate(34deg); }
-#nut[aria-expanded="true"] .kernel { transform: translateY(-6px); }
+#nut[aria-expanded="true"] .kernel { transform: translateY(2px); }
+#nut .hollow { transition: opacity 0.15s; }
+#nut[aria-expanded="true"] .hollow { opacity: 0; }
+#nut .shade { transform-origin: 60px 91px; transition: transform 0.45s; }
+#nut[aria-expanded="true"] .shade { transform: scaleX(1.35); }
 #note-text { margin-top: 12px; color: var(--muted); font-size: 15px; animation: rise 0.35s ease-out; }
 #note-text .words { margin: 10px 0; color: var(--accent); font-size: 22px; font-weight: 800; line-height: 1.45; letter-spacing: -0.03em; text-wrap: balance; }
+/* The same two letters, "profit", are marked in the line and in the maker's name. */
+#note-text mark { background: linear-gradient(transparent 64%, var(--bar) 64%); color: inherit; }
+#note-text .sign { display: flex; justify-content: center; align-items: center; gap: 10px; }
+.stamp { padding: 3px 9px; border-radius: 4px 4px 12px 4px; background: var(--card); color: #fff; font-weight: 700; letter-spacing: 0.06em; transform: rotate(-4deg); }
+.stamp b { color: #cdeea6; font-weight: 800; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 
 /* How the ranking works */
