@@ -1,6 +1,6 @@
 # 오늘의 뉴스 10
 
-많이 본 경제, 증시·금리, 반도체, 제약·바이오, F&B, 전기전자 뉴스를 10개씩 보여주는 웹앱입니다.
+많이 본 경제, 증시·금리, 반도체, AI·IT, 제약·바이오, F&B, 전기전자 뉴스를 10개씩 보여주는 웹앱입니다.
 
 https://ylyh5091-commits.github.io/econ-news-10/
 
@@ -11,7 +11,7 @@ https://ylyh5091-commits.github.io/econ-news-10/
 ## 구성
 
 - `sources.json`: 순위를 가져오는 신문과 페이지에서 순위를 찾는 규칙, 반도체 기사를 고르는 낱말(`match`)
-- `collect.ps1`: 순위를 모아 `web/data/`에 `news.json`(경제), `market.json`(증시·금리), `chips.json`(반도체), `pharma.json`(제약·바이오), `graphic.json`(그래픽), `food.json`(F&B), `electronics.json`(전기전자), `infographic.json`(인포그래픽)을 만듭니다. 화학(`chem.json`)은 보류 중이라 `sources.json`에 `"paused": true`로 규칙만 남아 있습니다
+- `collect.ps1`: 순위를 모아 `web/data/`에 `news.json`(경제), `market.json`(증시·금리), `chips.json`(반도체), `ai.json`(AI·IT), `pharma.json`(제약·바이오), `graphic.json`(그래픽), `food.json`(F&B), `electronics.json`(전기전자), `infographic.json`(인포그래픽)을 만듭니다. 화학(`chem.json`)은 보류 중이라 `sources.json`에 `"paused": true`로 규칙만 남아 있습니다
 - `web/`: 화면(홈 화면에 추가할 수 있는 웹앱)
 - `serve.ps1`: 이 PC 전용 미리보기 서버
 - `.github/workflows/publish.yml`: 30분마다 모아 GitHub Pages에 올립니다

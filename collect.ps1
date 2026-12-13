@@ -76,6 +76,10 @@ function Get-Keywords([string]$Title) {
 function Test-SameStory($A, $B) {
     if ($A.url -eq $B.url) { return $true }
     if ((Get-Similarity $A.grams $B.grams) -ge 0.5) { return $true }
+    # The same quoted name of five characters or more, such as a product both papers report on
+    $quoted = '[''\u2018]([^''\u2018\u2019]{5,})[''\u2019]'
+    $names = @([regex]::Matches($A.title, $quoted) | ForEach-Object { $_.Groups[1].Value })
+    if (@([regex]::Matches($B.title, $quoted) | Where-Object { $names -contains $_.Groups[1].Value }).Count -gt 0) { return $true }
     @($A.keywords | Where-Object { $B.keywords.Contains($_) }).Count -ge 3
 }
 

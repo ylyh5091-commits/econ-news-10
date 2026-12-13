@@ -3,7 +3,7 @@
 const VERSION = 'v=dev';
 const CACHE = `econ10-${VERSION}`;
 // data/figures.json is left out: it can be missing, and one missing file would stop the installation.
-const FILES = ['./', `style.css?${VERSION}`, `app.js?${VERSION}`, `weather.js?${VERSION}`, `figures.js?${VERSION}`, `friends.svg?${VERSION}`, 'manifest.webmanifest', 'icons/icon-192.png', 'data/news.json', 'data/market.json', 'data/chips.json', 'data/pharma.json', 'data/graphic.json', 'data/food.json', 'data/electronics.json', 'data/infographic.json'];
+const FILES = ['./', `style.css?${VERSION}`, `app.js?${VERSION}`, `weather.js?${VERSION}`, `figures.js?${VERSION}`, `friends.svg?${VERSION}`, 'manifest.webmanifest', 'icons/icon-192.png', 'data/news.json', 'data/market.json', 'data/chips.json', 'data/ai.json', 'data/pharma.json', 'data/graphic.json', 'data/food.json', 'data/electronics.json', 'data/infographic.json'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

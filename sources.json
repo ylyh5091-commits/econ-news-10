@@ -197,6 +197,24 @@
       ]
     },
     {
+      "file": "ai.json",
+      "min": 5,
+      "maxDays": 7,
+      "match": "(?<![A-Za-z])AI(?![A-Za-z])|인공지능|챗GPT|GPT-|오픈AI|앤트로픽|클로드|제미나이|퍼플렉시티|구글|마이크로소프트|메타(?= |,|·|')|네이버|카카오|소프트웨어|클라우드|데이터센터|사이버(?!펑크)|해킹|보안|개인정보|양자|로봇|휴머노이드|자율주행|플랫폼|메신저|(?<![A-Za-z])(SW|IT|5G|6G|LTE|KT|AWS|AX)(?![A-Za-z])|SK텔레콤|SKT|LG유플러스|통신(사|3사|장비|망)|코딩|개발자|스타트업",
+      "exclude": "반도체|HBM|D램|낸드|메모리|파운드리|코스피|코스닥|주가|매도|매수|관련주|제약|바이오|AI ?(안경|글래스)|스마트 ?안경|갤럭시|아이폰|넷플릭스|영화|드라마|\\[인사\\]|\\[부고\\]|\\[사설\\]|\\[동정\\]|이벤트",
+      "commonWords": "인공지능|에이전트|출시|공개|구글|네이버|카카오",
+      "lists": [
+        { "pattern": "etnews", "name": "전자신문 AI·SW", "url": "https://www.etnews.com/news/section.html?id1=04" },
+        { "pattern": "mt", "name": "머니투데이 IT/과학", "url": "https://www.mt.co.kr/tech" },
+        { "pattern": "zdnet", "name": "지디넷코리아 컴퓨팅", "url": "https://zdnet.co.kr/news/?lstcode=0020&page=1" },
+        { "pattern": "zdnet", "name": "지디넷코리아 인터넷", "url": "https://zdnet.co.kr/news/?lstcode=0040&page=1" },
+        { "pattern": "etnews", "name": "전자신문 통신", "url": "https://www.etnews.com/news/section.html?id1=03" },
+        { "pattern": "sedaily", "name": "서울경제 산업", "url": "https://www.sedaily.com/business" },
+        { "pattern": "hankyung", "name": "한국경제 산업", "url": "https://www.hankyung.com/industry" },
+        { "pattern": "mt", "name": "머니투데이 산업", "url": "https://www.mt.co.kr/industry" }
+      ]
+    },
+    {
       "file": "pharma.json",
       "min": 5,
       "maxDays": 7,
