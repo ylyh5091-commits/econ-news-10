@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>경제뉴스 10</title>
-<meta name="description" content="많이 본 경제, 반도체, 제약·바이오 뉴스와 그래픽 뉴스 10개씩">
-<meta name="theme-color" content="#12372a">
+<meta name="description" content="많이 본 경제, 반도체, 제약·바이오, F&amp;B 뉴스와 그래픽 뉴스 10개씩">
+<meta name="theme-color" content="#dcf0e3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1c3528" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -23,14 +24,20 @@
     <button type="button" role="tab" id="tab-chips" aria-controls="panel" aria-selected="false" tabindex="-1">반도체</button>
     <button type="button" role="tab" id="tab-pharma" aria-controls="panel" aria-selected="false" tabindex="-1">제약·바이오</button>
     <button type="button" role="tab" id="tab-graphic" aria-controls="panel" aria-selected="false" tabindex="-1">그래픽</button>
+    <button type="button" role="tab" id="tab-food" aria-controls="panel" aria-selected="false" tabindex="-1">F&amp;B</button>
   </div>
 </header>
 <main id="panel" role="tabpanel" aria-labelledby="tab-economy">
-  <div class="bar">
-    <p id="status" role="status">뉴스를 불러오는 중입니다.</p>
-    <button id="refresh" type="button">새로고침</button>
+  <div class="band">
+    <div class="bar">
+      <p id="status" role="status">뉴스를 불러오는 중입니다.</p>
+      <button id="refresh" type="button" aria-label="새로고침">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7L20 8.5"/><path d="M20 4v4.5h-4.5"/></svg>
+      </button>
+    </div>
+    <div id="lead"></div>
   </div>
-  <ol id="list"></ol>
+  <ol id="list" start="2"></ol>
   <details>
     <summary>순위는 이렇게 정합니다</summary>
     <p id="about"></p>

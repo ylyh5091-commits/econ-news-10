@@ -1,6 +1,6 @@
 # 경제뉴스 10
 
-많이 본 경제, 반도체, 제약·바이오 뉴스와 최신 그래픽 뉴스를 10개씩 보여주는 웹앱입니다.
+많이 본 경제, 반도체, 제약·바이오, F&B 뉴스와 최신 그래픽 뉴스를 10개씩 보여주는 웹앱입니다.
 
 https://ylyh5091-commits.github.io/econ-news-10/
 
@@ -11,7 +11,7 @@ https://ylyh5091-commits.github.io/econ-news-10/
 ## 구성
 
 - `sources.json`: 순위를 가져오는 신문과 페이지에서 순위를 찾는 규칙, 반도체 기사를 고르는 낱말(`match`)
-- `collect.ps1`: 순위를 모아 `web/data/`에 `news.json`(경제), `chips.json`(반도체), `pharma.json`(제약·바이오), `graphic.json`(그래픽)을 만듭니다
+- `collect.ps1`: 순위를 모아 `web/data/`에 `news.json`(경제), `chips.json`(반도체), `pharma.json`(제약·바이오), `graphic.json`(그래픽), `food.json`(F&B)을 만듭니다
 - `web/`: 화면(홈 화면에 추가할 수 있는 웹앱)
 - `serve.ps1`: 이 PC 전용 미리보기 서버
 - `.github/workflows/publish.yml`: 30분마다 모아 GitHub Pages에 올립니다

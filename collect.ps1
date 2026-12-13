@@ -27,7 +27,7 @@ function Get-Page([string]$Url) {
 
 function ConvertTo-PlainText([string]$Html) {
     $t = $Html -replace '<strong class="side-badge[\s\S]*?</strong>', '' -replace '<[^>]+>', ''
-    ([Net.WebUtility]::HtmlDecode($t) -replace '\s+', ' ').Trim()
+    ([Net.WebUtility]::HtmlDecode($t) -replace '\u00B7{3}', [string][char]0x2026 -replace '\s+', ' ').Trim()
 }
 
 function ConvertTo-Kst([string]$Text, [string]$Format) {
@@ -172,6 +172,8 @@ function Update-Feed($Feed, $Patterns) {
         return $false
     }
 
+    # "prefer" puts matching stories (the big food companies) ahead of the rest, whatever their points,
+    # and the period widens until there are enough of them.
     # Today and yesterday only. Widen by a day at a time when there are too few.
     foreach ($days in 1..$Feed.maxDays) {
         $since = New-Object DateTimeOffset $now.Date.AddDays(-$days), $kst
@@ -186,7 +188,9 @@ function Update-Feed($Feed, $Patterns) {
             }
             $place = [pscustomobject]@{ source = $a.source; rank = $(if ($latest) { $null } else { $a.rank }); url = $a.url }
             $points = if ($latest) { 1 } else { $count + 1 - $a.rank }
+            $preferred = [bool]($Feed.prefer -and $a.title -match $Feed.prefer)
             if ($hit) {
+                if ($preferred) { $hit.preferred = $true }
                 # One paper counts once per story, at its best rank.
                 if ($hit.papers -notcontains $a.paper) {
                     $hit.papers += $a.paper
@@ -198,11 +202,11 @@ function Update-Feed($Feed, $Patterns) {
                 $groups += [pscustomobject]@{
                     title = $a.title; url = $a.url; published = $a.published
                     grams = $a.grams; keywords = $a.keywords
-                    score = $points; papers = @($a.paper); places = @($place)
+                    score = $points; papers = @($a.paper); places = @($place); preferred = $preferred
                 }
             }
         }
-        if ($groups.Count -ge $count) { break }
+        if (@($groups | Where-Object { $_.preferred -or -not $Feed.prefer }).Count -ge $count) { break }
     }
 
     if ($groups.Count -lt $Feed.min) {
@@ -212,7 +216,7 @@ function Update-Feed($Feed, $Patterns) {
 
     $n = 0
     $items = @($groups |
-        Sort-Object @{ Expression = 'score'; Descending = $true }, @{ Expression = 'published'; Descending = $true } |
+        Sort-Object @{ Expression = 'preferred'; Descending = $true }, @{ Expression = 'score'; Descending = $true }, @{ Expression = 'published'; Descending = $true } |
         Select-Object -First $count |
         ForEach-Object {
             $n++

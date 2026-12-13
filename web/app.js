@@ -29,8 +29,15 @@ const FEEDS = {
     about: '연합뉴스, 뉴스1, 이투데이의 그래픽 뉴스 코너에서 정치·경제·사회·문화 소식을 모읍니다. 스포츠는 뺍니다.',
     scoring: '세 곳 모두 그래픽 뉴스의 조회수 순위를 공개하지 않아, 많이 본 순서가 아닙니다. 여러 언론사가 함께 다룬 주제를 먼저 보여주고, 나머지는 최신순입니다.',
   },
+  food: {
+    ...VIEWS,
+    file: 'data/food.json',
+    order: '대형 회사 먼저',
+    about: '식품 전문지와 경제지의 많이 본 순위에서 식품·음료·외식 기사를 골라 합칩니다. 오리온, CJ, 풀무원 같은 대형 회사 소식을 먼저 보여주고, 10개가 안 되면 다른 식품 소식으로 채웁니다.',
+  },
 };
 const hash = location.hash.slice(1);
+const loaded = {}; // last list per tab, so switching back is instant
 let current = Object.hasOwn(FEEDS, hash) ? hash : 'economy';
 
 function loadRead() {
@@ -49,6 +56,16 @@ function formatTime(iso) {
   }).format(new Date(iso)).replaceAll(' ', '\u00a0'); // keep the time on one line
 }
 
+// "어제 오후 3:35" for recent articles, the date for older ones
+function formatPublished(iso) {
+  const day = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(d);
+  const date = new Date(iso);
+  const label = { [day(new Date())]: '오늘', [day(new Date(Date.now() - 86400000))]: '어제' }[day(date)];
+  if (!label) return formatTime(iso);
+  const time = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: 'numeric', minute: '2-digit' }).format(date);
+  return `${label} ${time}`.replaceAll(' ', '\u00a0');
+}
+
 function makeLink(url, text) {
   const a = document.createElement('a');
   a.href = url;
@@ -58,8 +75,9 @@ function makeLink(url, text) {
   return a;
 }
 
-function makeItem(item, read) {
-  const li = document.createElement('li');
+function makeItem(item, read, tag) {
+  const el = document.createElement(tag);
+  el.className = 'story';
 
   const rank = document.createElement('span');
   rank.className = 'rank';
@@ -78,16 +96,18 @@ function makeItem(item, read) {
     // The first paper is the one the title already links to.
     meta.append(i === 0 ? label : makeLink(p.url, label));
   });
-  meta.append(` · ${formatTime(item.published)}`);
+  meta.append(` · ${formatPublished(item.published)}`);
 
-  li.append(rank, title, meta);
-  return li;
+  el.append(rank, title, meta);
+  return el;
 }
 
 function render(news) {
   $('period').textContent = news.days === 1 ? '어제와 오늘 나온 기사입니다.' : `최근 ${news.days}일 사이에 나온 기사입니다. 새 기사가 10개보다 적으면 기간을 하루씩 넓힙니다.`;
   const read = loadRead();
-  $('list').replaceChildren(...news.items.map((item) => makeItem(item, read)));
+  const [first, ...rest] = news.items;
+  $('lead').replaceChildren(makeItem(first, read, 'article'));
+  $('list').replaceChildren(...rest.map((item) => makeItem(item, read, 'li')));
 
   const hours = (Date.now() - new Date(news.updated)) / 3600000;
   $('status').textContent = hours > STALE_HOURS
@@ -116,6 +136,7 @@ async function load() {
     const res = await fetch(FEEDS[feed].file, { cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const news = await res.json();
+    loaded[feed] = news;
     if (feed === current) render(news);
   } catch (err) {
     console.error(err);
@@ -136,10 +157,15 @@ function showTab(feed) {
   $('panel').setAttribute('aria-labelledby', `tab-${feed}`);
   $('about').textContent = FEEDS[feed].about;
   $('scoring').textContent = FEEDS[feed].scoring;
-  $('list').replaceChildren();
-  $('period').textContent = '';
-  $('sources').textContent = '';
-  $('status').textContent = '뉴스를 불러오는 중입니다.';
+  if (loaded[feed]) {
+    render(loaded[feed]);
+  } else {
+    $('lead').replaceChildren();
+    $('list').replaceChildren();
+    $('period').textContent = '';
+    $('sources').textContent = '';
+    $('status').textContent = '뉴스를 불러오는 중입니다.';
+  }
   load();
 }
 

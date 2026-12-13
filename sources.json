@@ -61,6 +61,36 @@
       "end": "</ol>",
       "item": "<a\\s+href=\"(?<url>[^\"]+)\"[^>]*>\\s*<span class=\"num\">[\\s\\S]*?<p class=\"article_tit\">(?<title>[\\s\\S]*?)</p>"
     },
+    "thinkfood": {
+      "start": "<div id=\"panel2_",
+      "end": "<script>",
+      "item": "<div class=\"auto-number\">\\d+</div>\\s*<a\\s+href=\"(?<url>[^\"]+)\"[^>]*>(?<title>[\\s\\S]*?)</a>",
+      "keepQuery": true
+    },
+    "foodnews": {
+      "start": "<div id=\"panel2\"",
+      "end": "<script>",
+      "item": "<a\\s+href=\"(?<url>[^\"]+)\"[^>]*>\\s*<strong class=\"number[^>]*>\\d+</strong>\\s*<span[^>]*>(?<title>[\\s\\S]*?)</span>",
+      "keepQuery": true
+    },
+    "foodbank": {
+      "start": "많이 본 </span>뉴스",
+      "end": "</ul>",
+      "item": "<div class=\"number[^>]*>\\d+</div>\\s*<a\\s+href=\"(?<url>[^\"]+)\"[^>]*>(?<title>[\\s\\S]*?)</a>",
+      "keepQuery": true
+    },
+    "foodtoday": {
+      "start": "<b>가장 많이 본</b>",
+      "end": "</ul>",
+      "item": "<a\\s+href=\"(?<url>[^\"]+)\"[^>]*>\\s*<i class=\"rank[^>]*>\\d+</i>[\\s\\S]*?<span>(?<title>[\\s\\S]*?)</span>",
+      "keepQuery": true
+    },
+    "newsway": {
+      "start": "<ul id=\"main-popular\">",
+      "end": "</ul>",
+      "item": "data-article-outdate=\"(?<date>[^\"]+)\">\\s*<a\\s+href=\"(?<url>[^\"]+)\"[^>]*>[\\s\\S]*?<h4[^>]*>(?<title>[\\s\\S]*?)</h4>",
+      "keepQuery": true
+    },
     "yna-graphic": {
       "start": "<body",
       "end": "</body>",
@@ -117,6 +147,27 @@
         { "pattern": "hitnews", "name": "히트뉴스", "url": "https://www.hitnews.co.kr/" },
         { "pattern": "medipana", "name": "메디파나뉴스", "url": "https://www.medipana.com/" },
         { "pattern": "biospectator", "name": "바이오스펙테이터", "url": "https://www.biospectator.com/" }
+      ]
+    },
+    {
+      "file": "food.json",
+      "min": 5,
+      "maxDays": 7,
+      "match": "오리온|CJ(?! ?(ENM|대한통운|올리브|온스타일|부지|CGV|4DX))|풀무원|농심|신라면|삼양(식품|라면|사)|불닭|오뚜기|롯데(웰푸드|칠성|GRS|리아)|대상(?= ?['‘,]|㈜|그룹|웰라이프)|청정원|동원(F&B|산업|그룹|홈푸드)|빙그레|(매일|남양|서울)(유업|우유)|SPC|파리바게뜨|뚜레쥬르|던킨|배스킨라빈스|하이트진로|오비맥주|동서식품|크라운제과|해태|하림|사조|신세계푸드|아워홈|일동후디스|정관장|KGC|코카콜라|스타벅스|투썸|이디야|메가(MGC)?커피|컴포즈|맥도날드|버거킹|맘스터치|BBQ|bhc|교촌|식품|푸드|외식|라면|빵|베이커리|케이크|과자|제과|스낵|커피|카페|음료|우유|유업|주류|맥주|소주|치킨|버거|간편식|밀키트|소스|식자재|급식|프랜차이즈|호빵|디저트|아이스크림",
+      "prefer": "오리온|CJ(?! ?(ENM|대한통운|올리브|온스타일|부지|CGV|4DX))|풀무원|농심|신라면|삼양(식품|라면|사)|불닭|오뚜기|롯데(웰푸드|칠성|GRS|리아)|대상(?= ?['‘,]|㈜|그룹|웰라이프)|청정원|동원(F&B|산업|그룹|홈푸드)|빙그레|(매일|남양|서울)(유업|우유)|SPC|파리바게뜨|뚜레쥬르|던킨|배스킨라빈스|하이트진로|오비맥주|동서식품|크라운제과|해태|하림|사조|신세계푸드|아워홈|일동후디스|정관장|KGC|코카콜라|스타벅스|투썸|이디야|메가(MGC)?커피|컴포즈|맥도날드|버거킹|맘스터치|BBQ|bhc|교촌",
+      "exclude": "새상품|신상품\\]|\\[인사\\]|\\[부고\\]|\\[동향\\]|맥도날드하우스|건강기능식품 결산",
+      "commonWords": "식품|푸드|외식|음료|커피|프랜차이즈|K-푸드",
+      "lists": [
+        { "pattern": "thinkfood", "name": "식품음료신문", "url": "https://www.thinkfood.co.kr/" },
+        { "pattern": "foodnews", "name": "식품저널", "url": "https://www.foodnews.co.kr/" },
+        { "pattern": "foodbank", "name": "식품외식경제", "url": "https://www.foodbank.co.kr/" },
+        { "pattern": "foodtoday", "name": "푸드투데이", "url": "https://www.foodtoday.or.kr/" },
+        { "pattern": "newsway", "name": "뉴스웨이", "url": "https://www.newsway.co.kr/" },
+        { "pattern": "mt", "name": "머니투데이 생활경제", "url": "https://www.mt.co.kr/living" },
+        { "pattern": "sedaily", "name": "서울경제 산업", "url": "https://www.sedaily.com/business" },
+        { "pattern": "hankyung", "name": "한국경제 산업", "url": "https://www.hankyung.com/industry" },
+        { "pattern": "mt", "name": "머니투데이 산업", "url": "https://www.mt.co.kr/industry" },
+        { "pattern": "ajunews", "name": "아주경제 경제", "url": "https://www.ajunews.com/realtimerank" }
       ]
     },
     {
