@@ -56,6 +56,91 @@ const FEEDS = {
     scoring: '조회수 순위가 공개되지 않아 많이 본 순서가 아닙니다. 두 곳이 함께 다룬 주제를 먼저 보여주고, 나머지는 최신순입니다.',
   },
 };
+// One of these falls out each time the pistachio is opened, like a fortune cookie.
+const CHEERS = [
+  '오늘의 나, 생각보다 잘하고 있어요 🌿',
+  '좋은 일은 꼭 예고 없이 찾아와요 🎁',
+  '잠깐 하늘 한 번 보고 갈까요? ☁️',
+  '작은 한 걸음도 분명히 앞으로예요 👣',
+  '웃을 준비 됐나요? 오늘이 먼저 웃네요 😊',
+  '어제보다 딱 한 뼘만 가벼워지기 🎈',
+  '당신이 있어 든든한 사람이 꼭 있어요 🤝',
+  '숨 한 번 크게, 어깨는 툭 내려놓기 🍃',
+  '서두르지 않아도 꽃은 제때 펴요 🌷',
+  '오늘 할 일 하나 끝냈다면 이미 성공 🎉',
+  '물 한 잔이면 기분도 새로고침 💧',
+  '걱정은 반으로, 간식은 두 배로 🍪',
+  '지금 이 순간도 나중엔 좋은 추억 📷',
+  '괜찮아요, 다시 하면 더 잘될 거예요 🌤️',
+  '당신의 다정함은 생각보다 멀리 가요 💌',
+  '햇살처럼, 존재만으로 충분해요 ☀️',
+  '느려도 멈추지 않으면 도착해요 🐢',
+  '오늘도 나에게 박수 세 번, 짝짝짝 👏',
+  '맛있는 한 끼가 오늘을 구할 거예요 🍚',
+  '마음에도 창문 활짝, 환기 시간이에요 🪟',
+  '운은 움직이는 사람 편이래요 🍀',
+  '잘 쉬는 것도 실력이에요 🛋️',
+  '고마운 사람에게 안부 한 줄 어때요? 📱',
+  '비 온 뒤 공기처럼 산뜻한 하루 되기 🌈',
+  '내일의 내가 오늘의 나를 고마워할 거예요 🙌',
+  '좋아하는 노래 한 곡이면 충분한 날 🎧',
+  '당신의 속도가 가장 좋은 속도예요 🚲',
+  '새싹도 처음엔 아주 작았어요 🌱',
+  '오늘의 행운은 이미 주머니 속에 ✨',
+  '껍질이 단단할수록 속은 더 고소해요 💚',
+];
+// Days worth remembering: shown under the title on the day (by name the day before), and in the
+// day's first pistachio. Keys are month-day; LUNAR_DAYS are dates in the Korean lunar calendar.
+const DAYS = {
+  '1-1': ['새해 첫날', '올 한 해도 고소하게, 새해 복 많이 받으세요 🌅'],
+  '3-1': ['삼일절', '그날의 만세를 기억합니다 🇰🇷'],
+  '4-3': ['제주 4·3 추념일', '동백꽃처럼 잊지 않겠습니다'],
+  '4-5': ['식목일', '마음에도 나무 한 그루 심어요 🌳'],
+  '4-16': ['세월호 참사 기억의 날', '잊지 않겠습니다 🎗️'],
+  '4-19': ['4·19혁명 기념일', '용기 낸 사람들을 기억합니다'],
+  '5-1': ['노동절', '오늘도 애쓴 당신, 고맙습니다 💪'],
+  '5-5': ['어린이날', '오늘은 모두 조금 더 신나게 🎈'],
+  '5-8': ['어버이날', '전화 한 통이 제일 큰 선물이에요 🌹'],
+  '5-15': ['스승의 날', '고마운 선생님 한 분 떠올려 봐요 ✏️'],
+  '5-18': ['5·18민주화운동 기념일', '오월의 광주를 기억합니다'],
+  '5-21': ['부부의 날', '둘이 하나 되는 날, 손 한 번 꼭 잡아요 💑'],
+  '6-6': ['현충일', '오전 10시, 1분의 묵념으로 기억합니다'],
+  '6-10': ['6·10민주항쟁 기념일', '함께 외친 목소리를 기억합니다'],
+  '6-25': ['6·25전쟁일', '지켜 낸 분들을 기억합니다'],
+  '7-17': ['제헌절', '우리 헌법이 태어난 날이에요 📜'],
+  '8-14': ['일본군 ‘위안부’ 피해자 기림의 날', '할머니들의 용기를 기억합니다'],
+  '8-15': ['광복절', '빛을 되찾은 날을 기억합니다 🇰🇷'],
+  '10-1': ['국군의 날', '지켜 주는 분들, 고맙습니다'],
+  '10-3': ['개천절', '하늘이 열린 날, 하늘 한 번 보기 ☁️'],
+  '10-9': ['한글날', '오늘은 예쁜 우리말로 안부를 전해요 ✍️'],
+  '10-25': ['독도의 날', '우리 땅 독도를 기억해요 🌊'],
+  '11-17': ['순국선열의 날', '이름 모를 분들까지 기억합니다'],
+  '12-25': ['성탄절', '따뜻한 하루 보내세요 🎄'],
+};
+const LUNAR_DAYS = {
+  '1-1': ['설날', '새해 복 많이 받으세요 🌕'],
+  '1-15': ['정월대보름', '보름달에 소원 하나 빌어요 🌕'],
+  '4-8': ['부처님 오신 날', '마음에 등불 하나 켜요 🪷'],
+  '5-5': ['단오', '시원한 바람 같은 하루 되세요 🍃'],
+  '8-15': ['추석', '더도 말고 덜도 말고 오늘만 같아라 🌕'],
+};
+function findDay(date) {
+  const key = (locale, calendar) => {
+    const format = new Intl.DateTimeFormat(locale, { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric' });
+    if (format.resolvedOptions().calendar !== calendar) return ''; // this browser lacks the calendar
+    const part = (type) => format.formatToParts(date).find((p) => p.type === type)?.value;
+    return `${part('month')}-${part('day')}`;
+  };
+  return LUNAR_DAYS[key('en-u-ca-dangi', 'dangi')] || DAYS[key('en-US', 'gregory')];
+}
+function showDay(now = new Date()) {
+  const today = findDay(now);
+  const next = findDay(new Date(now.getTime() + 86400000));
+  const line = today ? `오늘은 ${today[0]} · ${today[1]}` : next ? `내일은 ${next[0]}, 잊지 마세요` : '';
+  $('day').textContent = line;
+  $('day').hidden = !line;
+}
+
 const hash = location.hash.slice(1);
 const loaded = {}; // last list per tab, so switching back is instant
 
@@ -203,7 +288,6 @@ function render(news) {
   if (missing.length) lines.push(`가져오지 못한 신문: ${names(missing)}.`);
   $('sources').textContent = lines.join(' ');
 
-  $('effort').textContent = `이 10개를 고르려고 언론사 코너 ${fresh.length + older.length}곳을 살펴봤습니다.`;
   $('thanks').hidden = false;
 }
 
@@ -213,6 +297,7 @@ async function load() {
   $('date').textContent = new Intl.DateTimeFormat('ko-KR', {
     timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', weekday: 'long',
   }).format(new Date());
+  showDay();
   try {
     const res = await fetch(FEEDS[feed].file, { cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -227,9 +312,28 @@ async function load() {
   }
 }
 
+// How many were opened today on this device
+let nuts = { day: '', count: 0 };
+try { nuts = JSON.parse(localStorage.getItem('nuts')) || nuts; } catch { /* private mode */ }
+function countNut() {
+  const day = new Date().toDateString();
+  nuts = { day, count: nuts.day === day ? nuts.count + 1 : 1 };
+  try { localStorage.setItem('nuts', JSON.stringify(nuts)); } catch { /* private mode */ }
+  return nuts.count;
+}
+
 // The pistachio after the last story: opening it shows the maker's note (written in index.html).
 function openNut(open) {
   $('nut').setAttribute('aria-expanded', open);
+  if (open) {
+    const count = countNut();
+    const day = count === 1 && findDay(new Date());
+    // Starts at a different one each day, then goes on in order, also after the app is reopened.
+    $('cheer').textContent = day ? day[1] : CHEERS[(Math.floor(Date.now() / 86400000) * 7 + count) % CHEERS.length];
+    $('tap').textContent = `한 알 더 까기 · 오늘 ${count}알째`;
+  } else {
+    $('tap').textContent = '톡! 까 보기';
+  }
   $('note-text').hidden = !open;
 }
 
@@ -286,9 +390,26 @@ document.querySelector('[role="tablist"]').addEventListener('keydown', (e) => {
   other.focus();
 });
 $('refresh').addEventListener('click', load);
+// Every tap opens a nut: an open one closes first, then cracks again with the next line.
+let reopening = false;
 $('nut').addEventListener('click', () => {
-  openNut($('note-text').hidden);
-  $('note').scrollIntoView({ block: 'nearest' }); // the note may open below the screen
+  if (reopening) return;
+  if ($('note-text').hidden) {
+    openNut(true);
+    // The note opens below the nut, so bring both into view.
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    $('nut').scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+    return;
+  }
+  reopening = true;
+  const feed = current;
+  $('note').style.minHeight = `${$('note').offsetHeight}px`; // keeps the page from jumping
+  openNut(false);
+  setTimeout(() => {
+    reopening = false;
+    $('note').style.minHeight = '';
+    if (feed === current) openNut(true);
+  }, 320);
 });
 $('share-app').addEventListener('click', () => share('오늘의 뉴스 10', location.origin + location.pathname));
 

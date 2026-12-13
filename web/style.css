@@ -72,6 +72,7 @@ header {
 .masthead { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-top: 22px; }
 h1 { touch-action: manipulation; -webkit-user-select: none; user-select: none; font-size: 24px; font-weight: 800; line-height: 1.3; letter-spacing: -0.04em; }
 #date { color: var(--band-muted); font-size: 14px; }
+#day { margin: 6px 0 2px; color: var(--point); font-size: 15px; font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
 
 /* Weather card */
 #weather:not([hidden]) { display: flex; }
@@ -230,7 +231,7 @@ li {
 li:nth-child(-n+2) .rank { color: var(--accent); }
 
 /* The pistachio after the last story */
-#thanks { padding: 22px 20px 34px; text-align: center; }
+#thanks { padding: 22px 20px 34px; text-align: center; overflow-x: clip; }
 #nut { padding: 8px 12px; border-radius: 12px; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; touch-action: manipulation; }
 #nut span { display: block; text-wrap: balance; }
 #nut svg { display: block; margin: 0 auto 8px; overflow: visible; }
@@ -245,18 +246,89 @@ li:nth-child(-n+2) .rank { color: var(--accent); }
 #nut .shade { transform-origin: 60px 91px; transition: transform 0.45s; }
 #nut[aria-expanded="true"] .shade { transform: scaleX(1.35); }
 #note-text { margin-top: 12px; color: var(--muted); font-size: 15px; }
-#note-text .words { margin: 10px 0; color: var(--accent); font-size: 22px; font-weight: 800; line-height: 1.45; letter-spacing: -0.03em; text-wrap: balance; }
+#cheer {
+  width: fit-content;
+  margin: 4px auto 20px;
+  padding: 13px 20px;
+  border-radius: 6px 6px 20px 6px;
+  background: var(--band);
+  color: var(--band-text);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  animation: slip 0.7s cubic-bezier(0.25, 1.5, 0.5, 1) 0.55s both;
+}
 /* The same two letters, "profit", are marked in the line and in the maker's name. */
 #note-text mark { background: linear-gradient(var(--bar), var(--bar)) 0 90% / 100% 36% no-repeat; color: inherit; }
-#note-text .sign { display: flex; justify-content: center; align-items: center; gap: 10px; }
-.stamp { padding: 3px 9px; border-radius: 4px 4px 12px 4px; background: var(--card); color: #fff; font-weight: 700; letter-spacing: 0.06em; transform: rotate(-4deg); }
-.stamp b { color: #cdeea6; font-weight: 800; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 
 /* Motion: the closed nut rocks now and then to invite a tap. Opening it cracks the shell,
    the kernel hops, crumbs fly, and the note is written line by line and stamped. */
-#nut svg { transform-origin: 50% 92%; animation: rock 4.5s ease-in-out 1s infinite; }
-#nut:active svg { scale: 0.95; }
+#nut { scroll-margin-top: 64px; }
+#nut svg { transform-origin: 50% 92%; animation: rock 3.6s ease-in-out 0.6s infinite; }
+#nut:active svg { scale: 0.93; }
+/* The closed shell peeks open in time with the rocking, over a soft glow. */
+#nut[aria-expanded="false"] .left { animation: peek-left 3.6s ease-in-out 0.6s infinite; }
+#nut[aria-expanded="false"] .right { animation: peek-right 3.6s ease-in-out 0.6s infinite; }
+.glow { transform-origin: 60px 52px; animation: glow 1.8s ease-in-out infinite alternate; }
+.stars path { transform-box: fill-box; transform-origin: center; animation: twinkle 1.8s ease-in-out infinite; }
+.stars path:nth-child(2) { animation-delay: -0.6s; }
+.stars path:nth-child(3) { animation-delay: -1.2s; }
+#nut #tap {
+  width: fit-content;
+  margin: 12px auto 0;
+  padding: 11px 22px;
+  border-radius: 99px;
+  background: var(--card);
+  color: #fff;
+  font-size: 16px;
+  box-shadow: 0 4px 0 rgb(0 0 0 / 0.28);
+}
+#nut:active #tap { transform: translateY(3px); box-shadow: 0 1px 0 rgb(0 0 0 / 0.28); }
+
+/* The maker's note is a receipt: paper stays light in both themes, stamped with the name. */
+.slip { position: relative; width: min(300px, 100%); margin: 0 auto; filter: drop-shadow(0 3px 8px rgb(42 21 38 / 0.2)); animation: unroll 0.8s ease-out 1s both; }
+.receipt {
+  padding: 22px 20px 112px;
+  background: #fffdf4;
+  color: #2a1526;
+  mask: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 7px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 0 100% / 16px 8px repeat-x;
+}
+.receipt .head { margin: 0 0 12px; padding-bottom: 12px; border-bottom: 2px dashed #cbbfae; font-size: 19px; font-weight: 800; letter-spacing: -0.03em; }
+.receipt dl { margin: 0; }
+.receipt dl div { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; }
+.receipt dt, .receipt dd { margin: 0; white-space: nowrap; }
+.receipt dt { color: #5e4f5a; }
+.receipt dd { font-weight: 700; }
+.receipt .big { font-size: 18px; letter-spacing: -0.03em; }
+.receipt .big dt, .receipt .big dd { color: #7a2a5e; font-weight: 800; }
+.receipt .total { margin-top: 8px; padding-top: 12px; border-top: 2px dashed #cbbfae; }
+#note-text .receipt mark { --bar: #b5d98f; animation: draw 0.45s ease-out 2s backwards; }
+.seal {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  display: grid;
+  place-content: center;
+  width: 92px;
+  height: 92px;
+  margin: 0;
+  border: 3px solid #b3263f;
+  border-radius: 50%;
+  outline: 1px solid #b3263f;
+  outline-offset: -8px;
+  color: #b3263f;
+  line-height: 1.2;
+  transform: rotate(-12deg);
+  animation: stamp 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) 2.4s both;
+}
+.seal small { font-size: 11px; font-weight: 700; }
+.seal strong { font-size: 22px; font-weight: 800; letter-spacing: 0.02em; }
+.seal b { color: #4b7526; }
+#friends { width: fit-content; margin: 26px auto 0; padding: 12px 12px 14px; background: #fff; color: #2a1526; font-weight: 700; box-shadow: 0 3px 10px rgb(42 21 38 / 0.22); transform: rotate(2deg); animation: rise 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) 2.9s both; }
+#friends img { display: block; margin-bottom: 10px; }
 #nut[aria-expanded="true"] svg { animation: crack 0.35s linear; }
 #nut[aria-expanded="true"] .shell { transition: transform 0.7s cubic-bezier(0.2, 1.9, 0.4, 1) 0.2s; }
 #nut[aria-expanded="true"] .kernel { animation: hop 0.95s 0.25s both; }
@@ -271,18 +343,18 @@ li:nth-child(-n+2) .rank { color: var(--accent); }
 .crumbs path:nth-child(6) { --x: 54px; --y: -28px; }
 .crumbs path:nth-child(7) { --x: -60px; --y: -4px; }
 .crumbs path:nth-child(8) { --x: 60px; --y: -6px; }
-.words span { display: block; animation: rise 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) 0.9s both; }
-.words span:last-child { animation-delay: 1.35s; }
-#effort { animation: rise 0.5s ease-out 0.55s both; }
-#note-text mark { animation: draw 0.45s ease-out 1.9s backwards; }
-#note-text .sign { animation: rise 0.5s ease-out 2.1s both; }
-.stamp { animation: stamp 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) 2.55s both; }
-@keyframes rock { 0%, 76%, 100% { transform: none; } 80%, 92% { transform: rotate(-5deg); } 86% { transform: rotate(5deg); } 96% { transform: rotate(2deg); } }
+@keyframes rock { 0%, 62%, 100% { transform: none; } 67%, 79% { transform: rotate(-6deg); } 73% { transform: rotate(6deg); } 86% { transform: translateY(-9px); } 93% { transform: scale(1.04, 0.96); } }
+@keyframes peek-left { 0%, 64%, 100% { transform: none; } 82%, 88% { transform: rotate(-11deg); } }
+@keyframes peek-right { 0%, 64%, 100% { transform: none; } 82%, 88% { transform: rotate(11deg); } }
+@keyframes glow { from { opacity: 0.35; transform: scale(0.85); } to { opacity: 0.8; transform: scale(1.1); } }
+@keyframes twinkle { 0%, 100% { opacity: 0.2; transform: scale(0.5); } 50% { opacity: 1; transform: scale(1.1); } }
+@keyframes unroll { from { opacity: 0; clip-path: inset(0 -20px 100%); } 15% { opacity: 1; } to { clip-path: inset(-20px); } }
+@keyframes stamp { from { opacity: 0; transform: rotate(-30deg) scale(2.3); } }
 @keyframes crack { 20%, 60% { transform: translateX(-3px) rotate(-3deg); } 40%, 80% { transform: translateX(3px) rotate(3deg); } }
 @keyframes hop { 0% { transform: translateY(2px); } 35% { transform: translateY(-30px) rotate(9deg); } 62% { transform: translateY(2px) scale(1.06, 0.92); } 78% { transform: translateY(-7px) rotate(-3deg); } 100% { transform: translateY(2px); } }
 @keyframes fly { 0% { opacity: 1; transform: none; } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 22px)) rotate(260deg); } }
+@keyframes slip { from { opacity: 0; transform: translateY(-90px) scale(0.3) rotate(-14deg); } }
 @keyframes draw { from { background-size: 0 36%; } }
-@keyframes stamp { from { opacity: 0; transform: rotate(-16deg) scale(2.1); } }
 
 /* How the ranking works */
 details { border-top: 1px solid var(--line); padding-top: 8px; padding-bottom: 8px; color: var(--muted); font-size: 15px; }
