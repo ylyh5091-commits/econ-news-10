@@ -1,6 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const READ_KEY = 'read-articles';
 const STALE_HOURS = 3;
+const PRIVATE_KEY = 'show-private-tabs';
 
 const VIEWS = {
   order: '많이 본 순',
@@ -24,6 +25,7 @@ const FEEDS = {
     about: '제약·바이오 전문지인 약업신문, 히트뉴스, 메디파나뉴스, 바이오스펙테이터가 공개하는 많이 본 순위를 합칩니다.',
   },
   graphic: {
+    private: true,
     file: 'data/graphic.json',
     order: '최신순',
     about: '연합뉴스, 뉴스1, 이투데이의 그래픽 뉴스 코너에서 정치·경제·사회·문화 소식을 모읍니다. 스포츠는 뺍니다.',
@@ -38,7 +40,13 @@ const FEEDS = {
 };
 const hash = location.hash.slice(1);
 const loaded = {}; // last list per tab, so switching back is instant
-let current = Object.hasOwn(FEEDS, hash) ? hash : 'economy';
+
+// Private tabs stay hidden until the owner taps the title five times on this device. This only
+// keeps them out of sight: the site is public, so the data file can still be opened directly.
+let showPrivate = false;
+try { showPrivate = localStorage.getItem(PRIVATE_KEY) === '1'; } catch { /* private mode */ }
+const visibleFeeds = () => Object.keys(FEEDS).filter((name) => showPrivate || !FEEDS[name].private);
+let current = visibleFeeds().includes(hash) ? hash : 'economy';
 
 function loadRead() {
   try { return JSON.parse(localStorage.getItem(READ_KEY)) || []; } catch { return []; }
@@ -78,6 +86,7 @@ function makeLink(url, text) {
 function makeItem(item, read, tag) {
   const el = document.createElement(tag);
   el.className = 'story';
+  el.style.setProperty('--share', `${(11 - item.rank) * 10}%`); // bar length in style.css
 
   const rank = document.createElement('span');
   rank.className = 'rank';
@@ -150,6 +159,7 @@ function showTab(feed) {
   current = feed;
   for (const name of Object.keys(FEEDS)) {
     const tab = $(`tab-${name}`);
+    tab.hidden = !visibleFeeds().includes(name);
     tab.setAttribute('aria-selected', name === feed);
     tab.tabIndex = name === feed ? 0 : -1;
   }
@@ -169,16 +179,26 @@ function showTab(feed) {
   load();
 }
 
-for (const name of Object.keys(FEEDS)) {
-  $(`tab-${name}`).addEventListener('click', () => {
-    history.replaceState(null, '', name === 'economy' ? location.pathname : `#${name}`);
-    showTab(name);
-    scrollTo(0, 0);
-  });
+function openTab(name) {
+  history.replaceState(null, '', name === 'economy' ? location.pathname : `#${name}`);
+  showTab(name);
+  scrollTo(0, 0);
 }
+
+for (const name of Object.keys(FEEDS)) $(`tab-${name}`).addEventListener('click', () => openTab(name));
+
+let taps = [];
+document.querySelector('h1').addEventListener('click', () => {
+  taps = [...taps.filter((t) => Date.now() - t < 3000), Date.now()];
+  if (taps.length < 5) return;
+  taps = [];
+  showPrivate = !showPrivate;
+  try { localStorage.setItem(PRIVATE_KEY, showPrivate ? '1' : '0'); } catch { /* private mode */ }
+  openTab(showPrivate ? 'graphic' : 'economy');
+});
 document.querySelector('[role="tablist"]').addEventListener('keydown', (e) => {
   if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-  const names = Object.keys(FEEDS);
+  const names = visibleFeeds();
   const step = e.key === 'ArrowRight' ? 1 : names.length - 1;
   const other = $(`tab-${names[(names.indexOf(current) + step) % names.length]}`);
   other.click();

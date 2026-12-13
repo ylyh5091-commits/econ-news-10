@@ -1,32 +1,35 @@
+/* Pistachio and plum. The bar over each story shortens with its rank, like the app icon. */
 :root {
   color-scheme: light dark;
-  --bg: #ffffff;
-  --text: #18211c;
-  --muted: #5f6b64;
-  --line: #e4ebe6;
-  --accent: #1d7a4c;
-  --read: #6b756f;
-  --band: #dcf0e3;
-  --band-text: #14271c;
-  --band-muted: #486353;
-  --band-read: #486353;
-  --band-line: rgb(20 39 28 / 0.14);
-  --point: #1d7a4c;
+  --bg: #fcfdf8;
+  --text: #2a1526;
+  --muted: #6f5f6b;
+  --line: #e8eadd;
+  --accent: #7a2a5e;
+  --read: #7a6b76;
+  --bar: #b5d98f;
+  --band: #d5ecba;
+  --band-text: #35132d;
+  --band-muted: #5c4455;
+  --band-read: #5c4455;
+  --band-line: rgb(53 19 45 / 0.16);
+  --point: #7a2a5e;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0f1311;
-    --text: #e8eeea;
-    --muted: #99a59e;
-    --line: #252d29;
-    --accent: #93d6ae;
-    --read: #87928b;
-    --band: #1c3528;
-    --band-text: #f1f8f3;
-    --band-muted: #a9c6b5;
-    --band-read: #c3d8cb;
-    --band-line: rgb(255 255 255 / 0.14);
-    --point: #93d6ae;
+    --bg: #150e14;
+    --text: #f1ebef;
+    --muted: #ac9da8;
+    --line: #2e2230;
+    --accent: #c6e8a3;
+    --read: #988a95;
+    --bar: #6f9450;
+    --band: #3a1a33;
+    --band-text: #f6fbef;
+    --band-muted: #cdb7c8;
+    --band-read: #cdb7c8;
+    --band-line: rgb(255 255 255 / 0.16);
+    --point: #c6e8a3;
   }
 }
 * { box-sizing: border-box; margin: 0; }
@@ -65,7 +68,7 @@ header {
   color: var(--band-text);
 }
 .masthead { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-top: 22px; }
-h1 { font-size: 22px; font-weight: 700; line-height: 1.3; letter-spacing: -0.03em; }
+h1 { touch-action: manipulation; -webkit-user-select: none; user-select: none; font-size: 24px; font-weight: 800; line-height: 1.3; letter-spacing: -0.04em; }
 #date { color: var(--band-muted); font-size: 13px; }
 
 .tabs {
@@ -80,7 +83,7 @@ h1 { font-size: 22px; font-weight: 700; line-height: 1.3; letter-spacing: -0.03e
   flex: none;
   min-height: 48px;
   padding: 0;
-  border-bottom: 2px solid transparent;
+  border-bottom: 5px solid transparent;
   color: var(--band-muted);
   font-size: 16px;
   font-weight: 500;
@@ -92,8 +95,9 @@ h1 { font-size: 22px; font-weight: 700; line-height: 1.3; letter-spacing: -0.03e
 .tabs button[aria-selected="true"] { color: var(--band-text); font-weight: 700; border-bottom-color: var(--point); }
 
 .band {
-  min-height: 190px;
-  padding-bottom: 26px;
+  min-height: 200px;
+  padding-bottom: 34px;
+  border-bottom-right-radius: 56px;
   background: var(--band);
   color: var(--band-text);
 }
@@ -114,12 +118,13 @@ h1 { font-size: 22px; font-weight: 700; line-height: 1.3; letter-spacing: -0.03e
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* Stories */
-.story { display: grid; grid-template-columns: 24px 1fr; gap: 6px 12px; }
+.story { display: grid; grid-template-columns: 34px 1fr; gap: 6px 10px; }
 .rank {
   color: var(--muted);
-  font-size: 18px;
-  font-weight: 500;
+  font-size: 24px;
+  font-weight: 800;
   line-height: 26px;
+  letter-spacing: -0.06em;
   font-variant-numeric: tabular-nums;
 }
 .title {
@@ -136,15 +141,20 @@ h1 { font-size: 22px; font-weight: 700; line-height: 1.3; letter-spacing: -0.03e
 .meta { grid-column: 2; color: var(--muted); font-size: 13px; line-height: 20px; }
 .meta a { color: inherit; text-decoration-color: var(--band-muted); text-underline-offset: 3px; }
 
-#lead .rank { color: var(--point); font-size: 26px; font-weight: 700; line-height: 34px; }
-#lead .title { color: var(--band-text); font-size: 24px; font-weight: 700; line-height: 34px; letter-spacing: -0.03em; }
+#lead .story { grid-template-columns: 50px 1fr; padding-top: 10px; }
+#lead .rank { grid-row: span 2; color: var(--point); font-size: 104px; line-height: 84px; margin-left: -6px; }
+#lead .title { color: var(--band-text); font-size: 24px; font-weight: 800; line-height: 33px; letter-spacing: -0.04em; }
 #lead .title:visited, #lead .title.read { color: var(--band-read); }
 #lead .meta { color: var(--band-muted); }
 
-ol { list-style: none; padding-top: 6px; padding-bottom: 0; }
-li { padding: 18px 0; border-bottom: 1px solid var(--line); }
-li:last-child { border-bottom: 0; }
-li:nth-child(-n+2) .rank { color: var(--accent); font-weight: 700; }
+ol { list-style: none; padding-top: 26px; padding-bottom: 0; }
+li {
+  padding: 18px 0 22px;
+  background:
+    linear-gradient(var(--bar), var(--bar)) 0 0 / var(--share) 5px no-repeat,
+    linear-gradient(var(--line), var(--line)) 0 0 / 100% 1px no-repeat;
+}
+li:nth-child(-n+2) .rank { color: var(--accent); }
 
 /* How the ranking works */
 details { border-top: 1px solid var(--line); padding-top: 8px; padding-bottom: 8px; color: var(--muted); font-size: 14px; }
@@ -174,13 +184,14 @@ footer { padding-top: 4px; padding-bottom: calc(36px + env(safe-area-inset-botto
 @media (max-width: 359px) {
   .tabs { gap: 10px; }
   .tabs button { font-size: 14.5px; }
-  #lead .title { font-size: 22px; line-height: 32px; }
+  #lead .title { font-size: 21px; line-height: 30px; }
 }
 @media (min-width: 600px) {
   .tabs { gap: 28px; }
   .tabs button { font-size: 17px; }
-  #lead .title { font-size: 28px; line-height: 38px; }
-  #lead .rank { line-height: 38px; }
+  #lead .story { grid-template-columns: 64px 1fr; }
+  #lead .title { font-size: 29px; line-height: 40px; }
+  #lead .rank { font-size: 124px; line-height: 100px; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }

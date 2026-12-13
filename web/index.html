@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>경제뉴스 10</title>
-<meta name="description" content="많이 본 경제, 반도체, 제약·바이오, F&amp;B 뉴스와 그래픽 뉴스 10개씩">
-<meta name="theme-color" content="#dcf0e3" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#1c3528" media="(prefers-color-scheme: dark)">
+<meta name="description" content="많이 본 경제, 반도체, 제약·바이오, F&amp;B 뉴스 10개씩">
+<meta name="theme-color" content="#d5ecba" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#3a1a33" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -23,7 +23,7 @@
     <button type="button" role="tab" id="tab-economy" aria-controls="panel" aria-selected="true">경제뉴스</button>
     <button type="button" role="tab" id="tab-chips" aria-controls="panel" aria-selected="false" tabindex="-1">반도체</button>
     <button type="button" role="tab" id="tab-pharma" aria-controls="panel" aria-selected="false" tabindex="-1">제약·바이오</button>
-    <button type="button" role="tab" id="tab-graphic" aria-controls="panel" aria-selected="false" tabindex="-1">그래픽</button>
+    <button type="button" role="tab" id="tab-graphic" aria-controls="panel" aria-selected="false" tabindex="-1" hidden>그래픽</button>
     <button type="button" role="tab" id="tab-food" aria-controls="panel" aria-selected="false" tabindex="-1">F&amp;B</button>
   </div>
 </header>
@@ -42,6 +42,7 @@
     <summary>순위는 이렇게 정합니다</summary>
     <p id="about"></p>
     <p id="scoring"></p>
+    <p>기사 위 막대는 순위를 나타내며, 조회수가 아닙니다.</p>
     <p id="period"></p>
     <p id="sources"></p>
   </details>
