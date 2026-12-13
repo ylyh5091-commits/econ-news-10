@@ -15,6 +15,11 @@ const FEEDS = {
     file: 'data/news.json',
     about: '경제지가 공개하는 ‘경제 많이 본 뉴스’ 순위를 합칩니다.',
   },
+  market: {
+    ...VIEWS,
+    file: 'data/market.json',
+    about: '서울경제의 증권·금융과 머니투데이의 증권·금융·국제 많이 본 순위에서 주식, 금리, 환율 기사를 골라 합칩니다. 코인 기사는 뺍니다. 기사 모음일 뿐 투자 권유가 아닙니다.',
+  },
   chips: {
     ...VIEWS,
     file: 'data/chips.json',
