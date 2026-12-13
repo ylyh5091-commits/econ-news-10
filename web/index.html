@@ -40,6 +40,26 @@
     <div id="lead"></div>
   </div>
   <ol id="list" start="2"></ol>
+  <section id="thanks" aria-label="끝인사" hidden>
+    <button type="button" id="nut" aria-expanded="false" aria-controls="note">
+      <svg viewBox="0 0 120 96" width="120" height="96" aria-hidden="true">
+        <g class="kernel">
+          <path fill="#8fbf5a" d="M60 18c14 8 20 24 18 40-2 18-10 28-18 28s-16-10-18-28c-2-16 4-32 18-40z"/>
+          <path fill="none" stroke="#7a2a5e" stroke-width="3" stroke-linecap="round" d="M54 36c-3 9-3 20 0 30M65 32c3 8 4 16 3 25"/>
+        </g>
+        <path class="shell left" fill="#ecd9b0" stroke="#b99a62" stroke-width="1.5" stroke-linejoin="round" d="M60 8C36 14 24 36 28 58c3 18 18 30 32 30-9-22-10-54 0-80z"/>
+        <path class="shell right" fill="#e3cb9a" stroke="#b99a62" stroke-width="1.5" stroke-linejoin="round" d="M60 8c24 6 36 28 32 50-3 18-18 30-32 30 9-22 10-54 0-80z"/>
+      </svg>
+      <span>끝까지 읽은 당신께, 피스타치오 한 알</span>
+    </button>
+    <div id="note" role="status">
+      <div id="note-text" hidden>
+        <p id="effort"></p>
+        <p class="words">내일도 껍질은 제가 까 둘게요.<br>알맹이만 쏙 챙겨 가세요.</p>
+        <p>만든 사람 드림</p>
+      </div>
+    </div>
+  </section>
   <details>
     <summary>순위는 이렇게 정합니다</summary>
     <p id="about"></p>
@@ -50,7 +70,7 @@
   </details>
 </main>
 <footer>기사의 저작권은 각 언론사에 있으며, 제목을 누르면 언론사 원문으로 이동합니다.
-  <button type="button" id="share-app">이 앱 공유하기</button>
+  <button type="button" id="share-app" hidden>이 앱 공유하기</button>
 </footer>
 <p id="toast" role="status"></p>
 <script src="app.js?v=dev"></script>

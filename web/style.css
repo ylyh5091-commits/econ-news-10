@@ -184,6 +184,20 @@ li {
 }
 li:nth-child(-n+2) .rank { color: var(--accent); }
 
+/* The pistachio after the last story */
+#thanks { padding: 22px 20px 34px; text-align: center; }
+#nut { padding: 8px 12px; border-radius: 12px; font-size: 15px; font-weight: 700; letter-spacing: -0.02em; touch-action: manipulation; }
+#nut svg { display: block; margin: 0 auto 8px; overflow: visible; }
+#nut .shell, #nut .kernel { transform-origin: 60px 88px; transition: transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
+#nut:hover .left { transform: rotate(-4deg); }
+#nut:hover .right { transform: rotate(4deg); }
+#nut[aria-expanded="true"] .left { transform: rotate(-34deg); }
+#nut[aria-expanded="true"] .right { transform: rotate(34deg); }
+#nut[aria-expanded="true"] .kernel { transform: translateY(-6px); }
+#note-text { margin-top: 10px; color: var(--muted); font-size: 14px; animation: rise 0.35s ease-out; }
+#note-text .words { margin: 6px 0; color: var(--accent); font-size: 18px; font-weight: 700; line-height: 1.5; letter-spacing: -0.03em; text-wrap: balance; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
 /* How the ranking works */
 details { border-top: 1px solid var(--line); padding-top: 8px; padding-bottom: 8px; color: var(--muted); font-size: 14px; }
 summary {
@@ -209,7 +223,8 @@ details[open] summary::after { transform: translateY(2px) rotate(225deg); }
 details p { margin-bottom: 12px; }
 footer { padding-top: 4px; padding-bottom: calc(36px + env(safe-area-inset-bottom)); color: var(--muted); font-size: 13px; }
 
-#share-app { display: block; padding: 0; min-height: 44px; margin-top: 8px; color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+#share-app:not([hidden]) { display: block; }
+#share-app { padding: 0; min-height: 44px; margin-top: 8px; color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 #toast {
   position: fixed;
   left: 50%;

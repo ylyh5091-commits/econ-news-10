@@ -54,8 +54,9 @@ const FEEDS = {
 const hash = location.hash.slice(1);
 const loaded = {}; // last list per tab, so switching back is instant
 
-// Private tabs stay hidden until the owner taps the title five times on this device. This only
-// keeps them out of sight: the site is public, so the data file can still be opened directly.
+// Private tabs and the button that shares the app stay hidden until the owner taps the title
+// five times on this device. This only keeps them out of sight: the site is public, so its
+// address can still be passed on and the data files opened directly.
 let showPrivate = false;
 try { showPrivate = localStorage.getItem(PRIVATE_KEY) === '1'; } catch { /* private mode */ }
 const visibleFeeds = () => Object.keys(FEEDS).filter((name) => showPrivate || !FEEDS[name].private);
@@ -196,6 +197,9 @@ function render(news) {
   if (older.length) lines.push(`이번에 받지 못해 앞서 받은 순위를 쓴 신문: ${older.map((s) => `${s.name}(${formatTime(s.since)})`).join(', ')}.`);
   if (missing.length) lines.push(`가져오지 못한 신문: ${names(missing)}.`);
   $('sources').textContent = lines.join(' ');
+
+  $('effort').textContent = `이 10개를 고르려고 언론사 코너 ${fresh.length + older.length}곳을 살펴봤습니다.`;
+  $('thanks').hidden = false;
 }
 
 async function load() {
@@ -218,8 +222,17 @@ async function load() {
   }
 }
 
+// The pistachio after the last story: opening it shows the maker's note (written in index.html).
+function openNut(open) {
+  $('nut').setAttribute('aria-expanded', open);
+  $('note-text').hidden = !open;
+}
+
 function showTab(feed) {
   current = feed;
+  openNut(false);
+  $('thanks').hidden = true;
+  $('share-app').hidden = !showPrivate;
   for (const name of Object.keys(FEEDS)) {
     const tab = $(`tab-${name}`);
     tab.hidden = !visibleFeeds().includes(name);
@@ -268,6 +281,10 @@ document.querySelector('[role="tablist"]').addEventListener('keydown', (e) => {
   other.focus();
 });
 $('refresh').addEventListener('click', load);
+$('nut').addEventListener('click', () => {
+  openNut($('note-text').hidden);
+  $('note').scrollIntoView({ block: 'nearest' }); // the note may open below the screen
+});
 $('share-app').addEventListener('click', () => share('오늘의 뉴스 10', location.origin + location.pathname));
 
 // An installed app stays open in the background; refresh when the user comes back to it.
