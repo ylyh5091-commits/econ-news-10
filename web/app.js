@@ -2,6 +2,18 @@ const $ = (id) => document.getElementById(id);
 const READ_KEY = 'read-articles';
 const STALE_HOURS = 3;
 
+const FEEDS = {
+  economy: {
+    file: 'data/news.json',
+    about: '경제지가 공개하는 ‘경제 많이 본 뉴스’ 순위를 합칩니다.',
+  },
+  chips: {
+    file: 'data/chips.json',
+    about: 'IT 전문지의 많이 본 순위와 경제지의 산업·증권 많이 본 순위에서, 제목에 반도체 관련 말이 있는 기사만 골라 합칩니다. 기사 옆 순위는 다른 분야 기사까지 포함한 그 신문의 순위입니다.',
+  },
+};
+let current = location.hash === '#chips' ? 'chips' : 'economy';
+
 function loadRead() {
   try { return JSON.parse(localStorage.getItem(READ_KEY)) || []; } catch { return []; }
 }
@@ -54,6 +66,7 @@ function makeItem(item, read) {
 }
 
 function render(news) {
+  $('period').textContent = news.days === 1 ? '어제와 오늘 나온 기사입니다.' : `최근 ${news.days}일 사이에 나온 기사입니다. 새 기사가 10개보다 적으면 기간을 하루씩 넓힙니다.`;
   const read = loadRead();
   $('list').replaceChildren(...news.items.map((item) => makeItem(item, read)));
 
@@ -68,22 +81,53 @@ function render(news) {
 }
 
 async function load() {
+  const feed = current;
   $('refresh').disabled = true;
   $('date').textContent = new Intl.DateTimeFormat('ko-KR', {
     timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', weekday: 'long',
   }).format(new Date());
   try {
-    const res = await fetch('data/news.json', { cache: 'no-store' });
+    const res = await fetch(FEEDS[feed].file, { cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    render(await res.json());
+    const news = await res.json();
+    if (feed === current) render(news);
   } catch (err) {
     console.error(err);
-    $('status').textContent = '뉴스를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침을 눌러 주세요.';
+    if (feed === current) $('status').textContent = '뉴스를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침을 눌러 주세요.';
   } finally {
-    $('refresh').disabled = false;
+    if (feed === current) $('refresh').disabled = false;
   }
 }
 
+function showTab(feed) {
+  current = feed;
+  for (const name of Object.keys(FEEDS)) {
+    const tab = $(`tab-${name}`);
+    tab.setAttribute('aria-selected', name === feed);
+    tab.tabIndex = name === feed ? 0 : -1;
+  }
+  $('panel').setAttribute('aria-labelledby', `tab-${feed}`);
+  $('about').textContent = FEEDS[feed].about;
+  $('list').replaceChildren();
+  $('period').textContent = '';
+  $('sources').textContent = '';
+  $('status').textContent = '뉴스를 불러오는 중입니다.';
+  load();
+}
+
+for (const name of Object.keys(FEEDS)) {
+  $(`tab-${name}`).addEventListener('click', () => {
+    history.replaceState(null, '', name === 'economy' ? location.pathname : `#${name}`);
+    showTab(name);
+    scrollTo(0, 0);
+  });
+}
+document.querySelector('[role="tablist"]').addEventListener('keydown', (e) => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const other = $(current === 'economy' ? 'tab-chips' : 'tab-economy');
+  other.click();
+  other.focus();
+});
 $('refresh').addEventListener('click', load);
 
 // An installed app stays open in the background; refresh when the user comes back to it.
@@ -94,4 +138,4 @@ document.addEventListener('visibilitychange', () => {
 });
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(console.error);
-load();
+showTab(current);

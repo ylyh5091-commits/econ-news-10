@@ -28,8 +28,8 @@ try {
             if ($path -eq '') { $path = 'index.html' }
             $file = [IO.Path]::GetFullPath((Join-Path $root $path))
 
-            if ($file -eq $news -and $lastTry -lt (Get-Date).AddMinutes(-1)) {
-                $old = -not (Test-Path $news) -or (Get-Item $news).LastWriteTime -lt (Get-Date).AddMinutes(-10)
+            if ((Split-Path $file) -eq (Split-Path $news) -and $lastTry -lt (Get-Date).AddMinutes(-1)) {
+                $old = -not (Test-Path $file) -or -not (Test-Path $news) -or (Get-Item $news).LastWriteTime -lt (Get-Date).AddMinutes(-10)
                 if ($old) {
                     $lastTry = Get-Date
                     & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'collect.ps1') | Out-Host

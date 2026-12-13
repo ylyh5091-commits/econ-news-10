@@ -1,7 +1,7 @@
 {
   "name": "경제뉴스 10",
   "short_name": "경제뉴스 10",
-  "description": "경제지 독자들이 많이 본 경제뉴스 10개",
+  "description": "많이 본 경제뉴스와 반도체 뉴스 10개씩",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",

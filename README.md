@@ -1,6 +1,8 @@
 # 경제뉴스 10
 
-경제지 독자들이 많이 본 경제뉴스 10개를 보여주는 웹앱입니다.
+많이 본 경제뉴스 10개와 반도체 뉴스 10개를 보여주는 웹앱입니다.
+
+https://ylyh5091-commits.github.io/econ-news-10/
 
 ## 이 PC에서 보기
 
@@ -8,8 +10,8 @@
 
 ## 구성
 
-- `sources.json`: 순위를 가져오는 신문과 페이지에서 순위를 찾는 규칙
-- `collect.ps1`: 순위를 모아 `web/data/news.json`을 만듭니다
+- `sources.json`: 순위를 가져오는 신문과 페이지에서 순위를 찾는 규칙, 반도체 기사를 고르는 낱말(`match`)
+- `collect.ps1`: 순위를 모아 `web/data/news.json`(경제)과 `web/data/chips.json`(반도체)을 만듭니다
 - `web/`: 화면(홈 화면에 추가할 수 있는 웹앱)
 - `serve.ps1`: 이 PC 전용 미리보기 서버
 - `.github/workflows/publish.yml`: 30분마다 모아 GitHub Pages에 올립니다

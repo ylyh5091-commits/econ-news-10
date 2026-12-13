@@ -1,34 +1,73 @@
-[
-  {
-    "id": "hankyung",
-    "name": "한국경제",
-    "url": "https://www.hankyung.com/economy",
-    "start": "aside-ranking",
-    "end": "</ol>",
-    "item": "<h2 class=\"news-tit\">\\s*<a\\s+href=\"(?<url>[^\"]+)\"[^>]*>(?<title>[\\s\\S]*?)</a>\\s*</h2>\\s*<p class=\"txt-date\">(?<date>[^<]+)</p>"
+{
+  "patterns": {
+    "hankyung": {
+      "start": "aside-ranking",
+      "end": "</ol>",
+      "item": "<h2 class=\"news-tit\">\\s*<a\\s+href=\"(?<url>[^\"]+)\"[^>]*>(?<title>[\\s\\S]*?)</a>\\s*</h2>\\s*<p class=\"txt-date\">(?<date>[^<]+)</p>"
+    },
+    "sedaily": {
+      "start": "많이 본 뉴스</h2>",
+      "end": "</aside>",
+      "item": "<span class=\"counter\">\\d+</span>[\\s\\S]*?<h2 class=\"headline\">\\s*<a\\s+href=\"(?<url>[^\"]+)\"[^>]*>(?<title>[\\s\\S]*?)</a>"
+    },
+    "mt": {
+      "start": "most_view_list",
+      "end": "</ul>",
+      "item": "<h3[^>]*>\\s*<a\\s+href=\"(?<url>[^\"]+)\"[^>]*>(?<title>[\\s\\S]*?)</a>"
+    },
+    "ajunews": {
+      "start": "경제기사에서 조회수가 많은 순",
+      "end": "</ol>",
+      "item": "<a\\s+href=\"(?<url>[^\"]+)\"[^>]*>[\\s\\S]*?<span class=\"tit\">(?<title>[\\s\\S]*?)</span>"
+    },
+    "etnews": {
+      "start": "많이 본 기사</span>",
+      "end": "</ol>",
+      "item": "<li><i>\\d+</i>\\s*<a\\s+href=\"(?<url>[^\"]+)\"[^>]*>(?<title>[\\s\\S]*?)</a>",
+      "date": "page"
+    },
+    "thelec": {
+      "start": "많이 본 뉴스</strong>",
+      "end": "</section>",
+      "item": "<div class=\"number\">\\d+</div>\\s*<a\\s+href=\"(?<url>[^\"]+)\"[^>]*>(?<title>[\\s\\S]*?)</a>",
+      "keepQuery": true
+    },
+    "zdnet": {
+      "start": "<!-- 인기뉴스 / 6개 -->",
+      "end": "<!--// 인기뉴스 -->",
+      "item": "<a\\s+href=\"(?<url>/view/\\?no=\\d+)\"[^>]*>\\s*<h3>(?<title>[\\s\\S]*?)</h3>",
+      "keepQuery": true
+    }
   },
-  {
-    "id": "sedaily",
-    "name": "서울경제",
-    "url": "https://www.sedaily.com/economy",
-    "start": "경제 많이 본 뉴스</h2>",
-    "end": "</section>",
-    "item": "<span class=\"counter\">\\d+</span>[\\s\\S]*?<h2 class=\"headline\">\\s*<a\\s+href=\"(?<url>[^\"]+)\"[^>]*>(?<title>[\\s\\S]*?)</a>"
-  },
-  {
-    "id": "mt",
-    "name": "머니투데이",
-    "url": "https://www.mt.co.kr/economy",
-    "start": "most_view_list",
-    "end": "</ul>",
-    "item": "<h3[^>]*>\\s*<a\\s+href=\"(?<url>[^\"]+)\"[^>]*>(?<title>[\\s\\S]*?)</a>"
-  },
-  {
-    "id": "ajunews",
-    "name": "아주경제",
-    "url": "https://www.ajunews.com/realtimerank",
-    "start": "경제기사에서 조회수가 많은 순",
-    "end": "</ol>",
-    "item": "<a\\s+href=\"(?<url>[^\"]+)\"[^>]*>[\\s\\S]*?<span class=\"tit\">(?<title>[\\s\\S]*?)</span>"
-  }
-]
+  "feeds": [
+    {
+      "file": "news.json",
+      "min": 10,
+      "maxDays": 4,
+      "lists": [
+        { "pattern": "hankyung", "name": "한국경제", "url": "https://www.hankyung.com/economy" },
+        { "pattern": "sedaily", "name": "서울경제", "url": "https://www.sedaily.com/economy" },
+        { "pattern": "mt", "name": "머니투데이", "url": "https://www.mt.co.kr/economy" },
+        { "pattern": "ajunews", "name": "아주경제", "url": "https://www.ajunews.com/realtimerank" }
+      ]
+    },
+    {
+      "file": "chips.json",
+      "min": 5,
+      "maxDays": 7,
+      "match": "반도체|하이닉스|닉스|파운드리|팹리스|엔비디아|HBM|D램|낸드|메모리|TSMC|마이크론|ASML|웨이퍼|포토마스크|EUV|NPU|GPU|AI ?칩|칩셋|칩플레이션|인텔(?!리)|DB하이텍|리벨리온|퓨리오사|유리기판",
+      "commonWords": "반도체|삼성전자|SK하이닉스|하이닉스|엔비디아|파운드리|메모리",
+      "lists": [
+        { "pattern": "etnews", "name": "전자신문 반도체", "url": "https://www.etnews.com/news/section.html?id1=10" },
+        { "pattern": "thelec", "name": "디일렉", "url": "https://www.thelec.kr/" },
+        { "pattern": "zdnet", "name": "지디넷코리아 반도체", "url": "https://zdnet.co.kr/news/?lstcode=0050&page=1" },
+        { "pattern": "sedaily", "name": "서울경제 산업", "url": "https://www.sedaily.com/business" },
+        { "pattern": "sedaily", "name": "서울경제 증권", "url": "https://www.sedaily.com/market" },
+        { "pattern": "mt", "name": "머니투데이 산업", "url": "https://www.mt.co.kr/industry" },
+        { "pattern": "mt", "name": "머니투데이 증권", "url": "https://www.mt.co.kr/stock/marketnews" },
+        { "pattern": "hankyung", "name": "한국경제 산업", "url": "https://www.hankyung.com/industry" },
+        { "pattern": "ajunews", "name": "아주경제 경제", "url": "https://www.ajunews.com/realtimerank" }
+      ]
+    }
+  ]
+}
