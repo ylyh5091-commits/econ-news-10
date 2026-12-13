@@ -237,6 +237,91 @@ function Update-Feed($Feed, $Patterns) {
     return $true
 }
 
+# Key market figures for the stocks tab: Bank of Korea statistics (daily closes), the US policy
+# rate from the New York Fed (the bank's own table lags a month or more) and the world gold
+# price in won per 3.75 g (one don). Each keeps up to ten days; what cannot be read keeps its last
+# values. The bank's shared "sample" key returns at most 10 rows per call, so each date range must
+# hold no more than that; ECOS_KEY replaces it. The bank is asked at most once an hour.
+function Get-BankRows($Figures, $Figure, [int]$YearsBack) {
+    $end = $now.AddYears(-$YearsBack)
+    $cycle = $Figure.series.Split('/')[1]
+    $span = if ($Figure.span) { $Figure.span } elseif ($cycle -eq 'D') { 14 } else { 10 }
+    $from, $to = switch ($cycle) {
+        'D' { $end.AddDays(1 - $span), $end | ForEach-Object { $_.ToString('yyyyMMdd', $inv) } }
+        'M' { $end.AddMonths(1 - $span), $end | ForEach-Object { $_.ToString('yyyyMM', $inv) } }
+        'Q' { $end.AddMonths(3 * (1 - $span)), $end | ForEach-Object { "$($_.Year)Q$([Math]::Ceiling($_.Month / 3))" } }
+    }
+    $key = if ($env:ECOS_KEY) { $env:ECOS_KEY } else { 'sample' }
+    $url = $Figures.bank.Replace('{key}', $key).Replace('{series}', $Figure.series).Replace('{from}', $from).Replace('{to}', $to)
+    $rows = @((Get-Page $url | ConvertFrom-Json).StatisticSearch.row | Where-Object { $_.DATA_VALUE } | Sort-Object TIME)
+    if ($rows.Count -eq 0) { throw 'no values' }
+    $rows | ForEach-Object { [pscustomobject]@{ day = $_.TIME; value = [double]::Parse($_.DATA_VALUE, $inv) } }
+}
+
+function Update-Figures($Figures) {
+    $file = Join-Path $OutDir 'figures.json'
+    $old = $null
+    if (Test-Path $file) {
+        try { $old = [IO.File]::ReadAllText($file, $utf8) | ConvertFrom-Json } catch { Write-Warning 'figures.json is unreadable and will be rebuilt' }
+    }
+    $checked = if ($old -and $old.checked) { $old.checked } else { 0 }
+    $askBank = $now.ToUnixTimeSeconds() - $checked -ge 3300
+    $failed = $false
+
+    $items = foreach ($f in $Figures.items) {
+        $points = @()
+        if ($old) { $points = @(($old.items | Where-Object { $_.id -eq $f.id }).points | Where-Object { $_ }) }
+        try {
+            if ($f.series -and ($askBank -or $points.Count -eq 0)) {
+                $new = @(Get-BankRows $Figures $f 0)
+                if ($f.yoy) {
+                    # Index to percent change from the same month a year earlier
+                    $before = @{}
+                    foreach ($p in (Get-BankRows $Figures $f 1)) { $before[$p.day.Substring(4)] = $p.value }
+                    $new = @($new | Where-Object { $before[$_.day.Substring(4)] } | ForEach-Object {
+                        [pscustomobject]@{ day = $_.day; value = [Math]::Round(($_.value / $before[$_.day.Substring(4)] - 1) * 100, 1) }
+                    })
+                    if ($new.Count -eq 0) { throw 'no values to compare' }
+                }
+                $points = $new
+            }
+            elseif ($f.fed) {
+                # New York Fed, daily: the upper end of the target range
+                $new = @((Get-Page $f.fed | ConvertFrom-Json).refRates | Where-Object { $_.targetRateTo } | ForEach-Object {
+                    $date = if ($_.effectiveDate -is [DateTime]) { $_.effectiveDate.ToString('yyyyMMdd', $inv) } else { $_.effectiveDate -replace '-', '' }
+                    [pscustomobject]@{ day = $date; value = [double]$_.targetRateTo }
+                })
+                if ($new.Count -eq 0) { throw 'no values' }
+                $points = @($new | Sort-Object day)
+            }
+            elseif ($f.grams) {
+                # Published once a day per date; only the days still missing are read.
+                foreach ($back in 9..0) {
+                    $date = $now.AddDays(-$back)
+                    $day = $date.ToString('yyyyMMdd', $inv)
+                    if (@($points | Where-Object { $_.day -eq $day }).Count) { continue }
+                    try { $won = [double](Get-Page $Figures.metal.Replace('{date}', $date.ToString('yyyy-MM-dd', $inv)) | ConvertFrom-Json).xau.krw }
+                    catch { continue } # not published yet
+                    if ($won -gt 0) { $points += [pscustomobject]@{ day = $day; value = [Math]::Round($won / 31.1034768 * $f.grams) } }
+                }
+                $points = @($points | Sort-Object day | Select-Object -Last 10)
+                if ($points.Count -eq 0) { throw 'no values' }
+            }
+        }
+        catch {
+            # The address holds the key, so only the name and the reason are logged.
+            $failed = $true
+            Write-Warning "figures $($f.id): $($_.Exception.Message)"
+        }
+        if ($points.Count) { [pscustomobject]@{ id = $f.id; name = $f.name; points = $points } }
+    }
+    if (-not $items) { return }
+    if ($askBank -and -not $failed) { $checked = $now.ToUnixTimeSeconds() }
+    $result = [pscustomobject]@{ checked = $checked; items = @($items) }
+    [IO.File]::WriteAllText($file, ($result | ConvertTo-Json -Depth 6), $utf8)
+    Write-Host "figures: $(@($items).Count) of $($Figures.items.Count)"
+}
+
 $config = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'sources.json'), $utf8) | ConvertFrom-Json
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 $OutDir = (Resolve-Path $OutDir).Path
@@ -253,4 +338,5 @@ $saved = 0
 # "paused": true keeps a feed's rules in sources.json without collecting it.
 foreach ($feed in $config.feeds | Where-Object { -not $_.paused }) { if (Update-Feed $feed $config.patterns) { $saved++ } }
 [IO.File]::WriteAllText((Join-Path $OutDir 'lists.json'), ($script:lists | ConvertTo-Json -Depth 6), $utf8)
+try { Update-Figures $config.figures } catch { Write-Warning "figures: $($_.Exception.Message)" }
 if ($saved -eq 0) { exit 1 }

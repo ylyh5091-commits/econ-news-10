@@ -29,11 +29,13 @@ jobs:
       - name: Start from the published lists
         run: |
           mkdir -p web/data
-          for f in news.json market.json chips.json pharma.json graphic.json food.json electronics.json infographic.json lists.json; do
+          for f in news.json market.json chips.json pharma.json graphic.json food.json electronics.json infographic.json lists.json figures.json; do
             curl -fsS "https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/data/$f" -o "web/data/$f" || rm -f "web/data/$f"
           done
       - shell: pwsh
         run: ./collect.ps1
+        env:
+          ECOS_KEY: ${{ secrets.ECOS_KEY }} # optional Bank of Korea key
       - name: Stamp the version
         run: sed -i "s/v=dev/v=${GITHUB_SHA::7}/g" web/index.html web/sw.js
       - uses: actions/upload-pages-artifact@v3

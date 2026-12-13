@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>오늘의 뉴스 10</title>
 <meta name="description" content="많이 본 경제, 증시·금리, 반도체, 제약·바이오, F&amp;B, 전기전자 뉴스 10개씩">
-<meta name="theme-color" content="#d5ecba" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#d8f5b4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#3a1a33" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -41,6 +41,7 @@
 </header>
 <main id="panel" role="tabpanel" aria-labelledby="tab-economy">
   <div class="band">
+    <section id="figures" aria-label="주요 수치" hidden></section>
     <div class="bar">
       <p id="status" role="status">뉴스를 불러오는 중입니다.</p>
       <button id="refresh" type="button" aria-label="새로고침">
@@ -98,7 +99,7 @@
           <div class="receipt">
             <p class="head">오늘의 <mark>이윤</mark> 명세서</p>
             <dl>
-              <div><dt>들인 정성</dt><dd>좋은 알만 쏙쏙</dd></div>
+              <div><dt>들인 정성</dt><dd>좋은 알만 <span class="pop"><b>쏙</b><b>쏙</b><b>쏙</b></span></dd></div>
               <div><dt>골라 담은 뉴스</dt><dd>알찬 10알</dd></div>
               <div class="big"><dt>껍질 까는 수고는</dt><dd>제가 톡!</dd></div>
               <div class="big"><dt>고소한 <mark>이윤</mark>은</dt><dd>함께라서 두 배</dd></div>
@@ -109,9 +110,14 @@
           <p class="seal"><small>내일도</small><strong><b>이윤</b>희</strong><small>까 둘게요</small></p>
         </div>
         <figure id="friends">
-          <img src="friends.svg?v=dev" width="240" height="240" alt="꽃 울타리 사이로 열린 하트 모양 하늘 아래에서 함께 웃는 네 사람 그림">
-          <figcaption>오늘도 함께 응원할게요</figcaption>
+          <img src="friends.svg?v=dev" width="240" height="240" alt="꽃 울타리 사이로 열린 하트 모양 하늘 아래에서 함께 웃는 네 사람과 푸들 그림">
+          <figcaption>당신의 하루에 힘이 되고 싶어요 💕</figcaption>
         </figure>
+        <div class="letter">
+          <p class="gift">아낀 시간은 넣어 두세요.<br>오늘의 <mark>이윤</mark>이에요.</p>
+          <button type="button" id="love">💚 고마워요, 잘 쓸게요</button>
+          <p id="reply"></p>
+        </div>
       </div>
     </div>
   </section>
@@ -128,6 +134,7 @@
   <button type="button" id="share-app" hidden>이 앱 공유하기</button>
 </footer>
 <p id="toast" role="status"></p>
+<script src="figures.js?v=dev"></script>
 <script src="app.js?v=dev"></script>
 <script src="weather.js?v=dev"></script>
 </body>

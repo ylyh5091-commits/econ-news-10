@@ -296,5 +296,23 @@
         { "pattern": "etoday-graphic", "name": "이투데이", "url": "https://www.etoday.co.kr/news-factory/graphics" }
       ]
     }
-  ]
+  ],
+  "figures": {
+    "bank": "https://ecos.bok.or.kr/api/StatisticSearch/{key}/json/kr/1/10/{series}",
+    "metal": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@{date}/v1/currencies/xau.min.json",
+    "items": [
+      { "id": "kospi", "name": "코스피", "series": "802Y001/D/{from}/{to}/0001000" },
+      { "id": "kosdaq", "name": "코스닥", "series": "802Y001/D/{from}/{to}/0089000" },
+      { "id": "dollar", "name": "원·달러", "series": "731Y003/D/{from}/{to}/0000003" },
+      { "id": "gold", "name": "금 한 돈", "grams": 3.75 },
+      { "id": "base", "name": "기준금리", "series": "722Y001/D/{from}/{to}/0101000", "span": 10 },
+      { "id": "bond", "name": "국고채 3년", "series": "817Y002/D/{from}/{to}/010200000" },
+      { "id": "bond10", "name": "국고채 10년", "series": "817Y002/D/{from}/{to}/010210000" },
+      { "id": "corporate", "name": "회사채 3년", "series": "817Y002/D/{from}/{to}/010300000" },
+      { "id": "prices", "name": "소비자물가", "series": "901Y009/M/{from}/{to}/0", "yoy": true },
+      { "id": "growth", "name": "성장률", "series": "200Y102/Q/{from}/{to}/10111" },
+      { "id": "jobless", "name": "실업률", "series": "901Y027/M/{from}/{to}/I61BC/I28A" },
+      { "id": "fed", "name": "미국 금리", "fed": "https://markets.newyorkfed.org/api/rates/unsecured/effr/last/10.json" }
+    ]
+  }
 }

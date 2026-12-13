@@ -18,7 +18,7 @@ const FEEDS = {
   market: {
     ...VIEWS,
     file: 'data/market.json',
-    about: '서울경제의 증권·금융과 머니투데이의 증권·금융·국제 많이 본 순위에서 주식, 금리, 환율 기사를 골라 합칩니다. 코인 기사는 뺍니다. 기사 모음일 뿐 투자 권유가 아닙니다.',
+    about: '서울경제의 증권·금융과 머니투데이의 증권·금융·국제 많이 본 순위에서 주식, 금리, 환율 기사를 골라 합칩니다. 코인 기사는 뺍니다. 위쪽 수치는 하루 한 번 나오는 한국은행 통계와 국제 금 시세로, 실시간이 아니며 투자 권유도 아닙니다. 소비자물가는 1년 전보다 오른 비율, 성장률은 바로 앞 분기보다 커진 비율, 회사채는 신용등급 AA- 기준입니다.',
   },
   chips: {
     ...VIEWS,
@@ -298,6 +298,7 @@ async function load() {
     timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', weekday: 'long',
   }).format(new Date());
   showDay();
+  showFigures(feed === 'market');
   try {
     const res = await fetch(FEEDS[feed].file, { cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -335,6 +336,7 @@ function openNut(open) {
     $('tap').textContent = '톡! 까 보기';
   }
   $('note-text').hidden = !open;
+  $('reply').textContent = '';
 }
 
 function showTab(feed) {
@@ -410,6 +412,21 @@ $('nut').addEventListener('click', () => {
     $('note').style.minHeight = '';
     if (feed === current) openNut(true);
   }, 320);
+});
+// A thank-you stays on this screen: nothing is sent, so the reply does not claim to have received it.
+$('love').addEventListener('click', () => {
+  $('reply').textContent = '천천히 쓰세요. 내일 또 까 둘게요!';
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (let i = 0; i < 12; i++) {
+    const heart = document.createElement('i');
+    heart.textContent = ['💚', '💛', '💗'][i % 3];
+    heart.setAttribute('aria-hidden', 'true');
+    heart.style.setProperty('--x', `${(i - 5.5) * 20 + Math.random() * 16 - 8}px`);
+    heart.style.setProperty('--y', `${-90 - Math.random() * 90}px`);
+    heart.style.animationDelay = `${Math.random() * 0.25}s`;
+    heart.addEventListener('animationend', () => heart.remove());
+    $('love').append(heart);
+  }
 });
 $('share-app').addEventListener('click', () => share('오늘의 뉴스 10', location.origin + location.pathname));
 
